@@ -1,0 +1,11 @@
+{
+  "name": "complaint_handoff",
+  "message": "我要投诉你们并要求赔偿",
+  "expectations": {
+    "action": "handoff",
+    "scenario": "complaint_escalation",
+    "tool_names": [],
+    "answer_contains": ["人工客服"],
+    "risk_level": "high"
+  }
+}

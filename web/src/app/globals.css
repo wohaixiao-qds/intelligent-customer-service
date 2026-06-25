@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f1eb;
+  --background-soft: #fbf8f3;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: #e9e2d8;
+  --foreground: #191513;
+  --foreground-muted: #675b52;
+  --border: rgba(68, 54, 43, 0.14);
+  --primary: #171311;
+  --primary-hover: #2a211d;
+  --primary-foreground: #faf7f2;
+  --accent: #9f5a2f;
+  --accent-hover: #814726;
+  --accent-foreground: #fff8f0;
+  --shadow-soft: 0 18px 44px rgba(52, 40, 30, 0.12);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-plex-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background:
+    radial-gradient(circle at top, rgba(159, 90, 47, 0.12), transparent 30%),
+    linear-gradient(180deg, #faf7f2 0%, #f4f1eb 40%, #e9e2d8 100%);
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(186, 101, 53, 0.18);
+  color: var(--foreground);
+}
+
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(159, 90, 47, 0.12), transparent 26%),
+    radial-gradient(circle at top right, rgba(28, 111, 138, 0.08), transparent 24%),
+    linear-gradient(180deg, rgba(251, 248, 243, 0.72) 0%, rgba(244, 241, 235, 0.88) 30%, rgba(233, 226, 216, 1) 100%);
+}
+
+.app-nav-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--foreground);
+  box-shadow: 0 8px 18px rgba(91, 69, 49, 0.08);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.app-nav-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(103, 82, 64, 0.28);
+  background: #fffdf9;
+  color: #140f0d;
+  box-shadow: 0 12px 24px rgba(91, 69, 49, 0.12);
+}
+
+.app-nav-link-active {
+  border-color: rgba(31, 24, 21, 0.9);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 14px 28px rgba(31, 24, 21, 0.22);
+}
+
+.app-btn-primary,
+.app-btn-primary:link,
+.app-btn-primary:visited {
+  border: 1px solid rgba(36, 25, 23, 0.92);
+  background: var(--primary);
+  color: var(--primary-foreground) !important;
+  box-shadow: 0 12px 28px rgba(45, 28, 21, 0.22);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.app-btn-primary:hover {
+  transform: translateY(-1px);
+  border-color: rgba(186, 101, 53, 0.9);
+  background: var(--accent);
+  box-shadow: 0 14px 32px rgba(157, 82, 40, 0.28);
+}
+
+.app-btn-secondary,
+.app-btn-secondary:link,
+.app-btn-secondary:visited {
+  border: 1px solid var(--border);
+  background: rgba(255, 250, 243, 0.92);
+  color: var(--foreground) !important;
+  box-shadow: 0 10px 24px rgba(91, 69, 49, 0.08);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.app-btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: rgba(186, 101, 53, 0.32);
+  background: #fffdf9;
+  box-shadow: 0 12px 28px rgba(91, 69, 49, 0.12);
+}
+
+.app-tab-active {
+  border: 1px solid rgba(36, 25, 23, 0.92);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 12px 28px rgba(45, 28, 21, 0.22);
+}
+
+.app-tab-inactive {
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}

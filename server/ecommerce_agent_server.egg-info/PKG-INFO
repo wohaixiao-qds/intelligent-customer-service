@@ -1,0 +1,24 @@
+Metadata-Version: 2.4
+Name: ecommerce-agent-server
+Version: 0.1.0
+Summary: Backend API for the ecommerce customer service agent
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: alembic<2.0,>=1.16
+Requires-Dist: fastapi<1.0,>=0.116
+Requires-Dist: langgraph<1.0,>=0.6
+Requires-Dist: openai<2.0,>=1.95
+Requires-Dist: pgvector<1.0,>=0.4
+Requires-Dist: psycopg[binary]<4.0,>=3.2
+Requires-Dist: pydantic-settings<3.0,>=2.10
+Requires-Dist: python-dotenv<2.0,>=1.1
+Requires-Dist: sqlalchemy<3.0,>=2.0
+Requires-Dist: uvicorn[standard]<1.0,>=0.35
+Provides-Extra: dev
+Requires-Dist: httpx<1.0,>=0.28; extra == "dev"
+Requires-Dist: pytest<9.0,>=8.4; extra == "dev"
+Requires-Dist: ruff<1.0,>=0.12; extra == "dev"
+
+# Ecommerce Agent Server
+
+FastAPI backend for the ecommerce intelligent customer service workspace.

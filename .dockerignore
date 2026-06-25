@@ -1,0 +1,17 @@
+.git
+.gitignore
+.next
+.pytest_cache
+.ruff_cache
+.venv
+node_modules
+server/.pytest_cache
+server/.ruff_cache
+server/__pycache__
+server/.mypy_cache
+server/*.egg-info
+web/.next
+web/node_modules
+**/__pycache__
+**/*.pyc
+**/.DS_Store

@@ -1,0 +1,27 @@
+{
+  "name": "policy_grounded_answer",
+  "message": "优惠券用了以后退款怎么算",
+  "retrieval_hits": [
+    {
+      "title": "优惠券使用规则",
+      "category": "campaign",
+      "content": "优惠券可在支付时抵扣订单金额。发生退款时，已使用的优惠券不予退回，退款以实际支付金额为准。",
+      "score": 0.82
+    },
+    {
+      "title": "退货退款政策",
+      "category": "policy",
+      "content": "签收后7天内，在符合条件的情况下可申请退货退款。退款金额按实际支付金额返还。",
+      "score": 0.74
+    }
+  ],
+  "expectations": {
+    "action": "reply",
+    "intent": "campaign",
+    "scenario": "campaign_qa",
+    "tool_names": [],
+    "required_citations": ["优惠券使用规则", "退货退款政策"],
+    "answer_contains": ["实际支付金额"],
+    "risk_level": "low"
+  }
+}

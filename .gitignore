@@ -1,0 +1,14 @@
+node_modules
+web/node_modules
+web/.next
+web/out
+.env
+.venv
+server/.pytest_cache
+server/.ruff_cache
+server/.mypy_cache
+server/__pycache__
+server/**/*.pyc
+__pycache__
+.DS_Store
+*.sqlite3

@@ -1,0 +1,39 @@
+{
+  "name": "order_tracking_clarify_then_success",
+  "source": "bad_case_followup_2026_06",
+  "issue_type": "missing_slot_followup",
+  "turns": [
+    {
+      "message": "帮我看下订单到哪了",
+      "expectations": {
+        "action": "clarify",
+        "scenario": "order_tracking",
+        "tool_names": [],
+        "answer_contains": ["订单号", "物流单号"],
+        "risk_level": "medium"
+      }
+    },
+    {
+      "message": "订单号 A123456",
+      "tool_results": [
+        {
+          "tool_name": "query_logistics",
+          "status": "success",
+          "data": {
+            "lookup_key": "A123456",
+            "shipping_status": "in_transit",
+            "latest_node": "已到达上海转运中心",
+            "estimated_delivery": "2026-06-25"
+          }
+        }
+      ],
+      "expectations": {
+        "action": "reply",
+        "scenario": "order_tracking",
+        "tool_names": ["query_logistics"],
+        "answer_contains": ["上海转运中心", "2026-06-25"],
+        "risk_level": "low"
+      }
+    }
+  ]
+}

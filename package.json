@@ -1,0 +1,24 @@
+{
+  "name": "intelligent-customer-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ecommerce intelligent customer service workspace",
+  "scripts": {
+    "dev:web": "cd web && npm run dev",
+    "build:web": "cd web && npm run build",
+    "lint:web": "cd web && npm run lint",
+    "dev:server": "cd server && ../.venv/bin/python -m uvicorn app.main:app --reload --port 8000",
+    "lint:server": "cd server && ../.venv/bin/python -m ruff check app",
+    "test:server": "cd server && ../.venv/bin/python -m pytest",
+    "bootstrap:server": "python3 -m venv .venv && ./.venv/bin/python -m pip install --upgrade pip && ./.venv/bin/python -m pip install -e './server[dev]'",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f db",
+    "compose:up": "docker compose up --build",
+    "compose:down": "docker compose down",
+    "compose:logs": "docker compose logs -f",
+    "migrate": "cd server && ../.venv/bin/python -m alembic upgrade head",
+    "seed:auth": "cd server && ../.venv/bin/python scripts/bootstrap_enterprise_demo.py",
+    "seed:demo": "cd server && ../.venv/bin/python scripts/seed_demo_knowledge.py"
+  }
+}

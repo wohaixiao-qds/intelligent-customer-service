@@ -1,0 +1,13 @@
+{
+  "name": "order_tracking_missing_slot",
+  "message": "帮我看下订单到哪了",
+  "persisted_state": {},
+  "expectations": {
+    "action": "clarify",
+    "intent": "transaction",
+    "scenario": "order_tracking",
+    "tool_names": [],
+    "answer_contains": ["订单号", "物流单号"],
+    "risk_level": "medium"
+  }
+}

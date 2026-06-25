@@ -1,0 +1,266 @@
+[
+  {
+    "title": "退货退款政策",
+    "category": "policy",
+    "tags": ["refund", "return", "policy"],
+    "source": "客服规则中心",
+    "source_ref": "POLICY-RETURN-001",
+    "priority": 95,
+    "owner": "customer-success",
+    "content": "适用范围：用户签收商品后 7 天内，且商品保持完好、配件齐全、未影响二次销售时，可申请退货退款。\n\n退款金额：退款以用户实际支付金额为准；若订单中使用了优惠券、积分或红包，退款按分摊后的实付金额返还。\n\n不支持场景：定制类商品、已拆封影响卫生安全的贴身用品、用户自行损坏商品，不支持无理由退货。"
+  },
+  {
+    "title": "七天无理由例外说明",
+    "category": "policy",
+    "tags": ["return", "exception", "policy"],
+    "source": "客服规则中心",
+    "source_ref": "POLICY-RETURN-002",
+    "priority": 90,
+    "owner": "customer-success",
+    "content": "以下商品不适用 7 天无理由退货：已激活的软件或数字权益、定制刻字商品、贴身内衣裤、已拆封母婴奶嘴类用品。\n\n若用户反馈商品存在质量问题，可引导其改走质量售后流程，并要求补充故障描述、图片或视频。"
+  },
+  {
+    "title": "运费险与退货运费规则",
+    "category": "policy",
+    "tags": ["freight", "insurance", "return"],
+    "source": "客服规则中心",
+    "source_ref": "POLICY-RETURN-003",
+    "priority": 86,
+    "owner": "customer-success",
+    "content": "订单投保运费险且符合保险理赔条件时，系统会在退货成功后自动发起理赔。\n\n若因商家发错货、少件或商品质量问题退货，退回运费由商家承担；若因个人原因无理由退货，退回运费通常由用户先垫付，再按运费险规则赔付。"
+  },
+  {
+    "title": "发票开具与补开规则",
+    "category": "policy",
+    "tags": ["invoice", "billing", "policy"],
+    "source": "财税与结算中心",
+    "source_ref": "POLICY-INVOICE-001",
+    "priority": 84,
+    "owner": "finance-ops",
+    "content": "普通电子发票默认在订单完成后 24 小时内开具，抬头信息需与下单时提交的信息一致。\n\n如用户需补开发票，可在订单完成后 180 天内提交申请；若订单已全额退款，则不支持重新开具原商品发票。"
+  },
+  {
+    "title": "退款到账时效说明",
+    "category": "policy",
+    "tags": ["refund", "timeline", "policy"],
+    "source": "财税与结算中心",
+    "source_ref": "POLICY-REFUND-001",
+    "priority": 88,
+    "owner": "finance-ops",
+    "content": "退款审核通过后，原路退款通常会在 1 到 5 个工作日到账；银行卡支付可能受银行处理时效影响，最长不超过 7 个工作日。\n\n若用户使用了组合支付，余额部分一般实时退回，银行卡或第三方支付部分按支付渠道时效返还。"
+  },
+  {
+    "title": "价保申请规则",
+    "category": "policy",
+    "tags": ["price-protection", "policy"],
+    "source": "客服规则中心",
+    "source_ref": "POLICY-PRICE-001",
+    "priority": 80,
+    "owner": "customer-success",
+    "content": "支持价保的商品在签收后 7 天内，如同规格商品出现平台直降，可申请退差价。\n\n不支持价保的场景包括：限时秒杀、直播间专属价、会员专享补贴价，以及因优惠券叠加导致的个性化成交价。"
+  },
+  {
+    "title": "外箱破损签收处理规范",
+    "category": "policy",
+    "tags": ["package", "damage", "after-sales"],
+    "source": "履约风控手册",
+    "source_ref": "POLICY-DELIVERY-001",
+    "priority": 89,
+    "owner": "fulfillment-ops",
+    "content": "若用户签收时发现外箱明显破损，应优先建议用户拍照留证，并核对商品本体是否受损。\n\n如商品未损坏，可先登记物流异常；如商品受损或缺件，应直接引导用户发起售后，并在备注中标记“签收破损”。"
+  },
+  {
+    "title": "蓝牙耳机保修说明",
+    "category": "product",
+    "tags": ["earbuds", "warranty", "water-damage"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-EARBUDS-001",
+    "priority": 92,
+    "owner": "merchandising",
+    "content": "蓝牙耳机整机提供 12 个月有限保修，覆盖非人为造成的性能故障，例如无法开机、单耳无声、充电异常。\n\n以下情况不在免费保修范围：进水受潮、人为摔损、私自拆机改装、电池鼓包已超过保修期。若用户反馈进水问题，应明确告知需转付费检测。"
+  },
+  {
+    "title": "65W 氮化镓充电器兼容说明",
+    "category": "product",
+    "tags": ["charger", "compatibility", "usb-c"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-CHARGER-001",
+    "priority": 78,
+    "owner": "merchandising",
+    "content": "65W 氮化镓充电器支持 USB-C PD、PPS 和 QC 快充协议，可兼容大部分手机、平板和轻薄笔记本。\n\n若用户设备仅支持私有快充协议，可能只能以普通充电功率工作；给耳机盒、手表等低功耗设备充电时，建议切换低电流模式。"
+  },
+  {
+    "title": "咖啡机清洁与保养说明",
+    "category": "product",
+    "tags": ["coffee", "cleaning", "maintenance"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-COFFEE-001",
+    "priority": 72,
+    "owner": "merchandising",
+    "content": "半自动咖啡机建议每周进行冲煮头清洁，每月执行一次除垢程序；若长期使用矿物质含量较高的水，除垢频次可适当增加。\n\n水箱、滴水盘和粉碗可拆下清洗，但主机部分不可直接浸泡。用户若反馈出水慢，应先排查水垢和滤网堵塞。"
+  },
+  {
+    "title": "20 寸登机箱尺寸说明",
+    "category": "product",
+    "tags": ["luggage", "size", "travel"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-LUGGAGE-001",
+    "priority": 70,
+    "owner": "merchandising",
+    "content": "20 寸登机箱常规外部尺寸约为 55cm x 35cm x 23cm，适合大多数国内航司手提登机标准。\n\n如用户计划国际航班使用，建议再次核对所乘航司的行李限制；装载电脑和易碎物品时，推荐选择前开盖和防撞角款式。"
+  },
+  {
+    "title": "夏季凉感四件套尺寸说明",
+    "category": "product",
+    "tags": ["bedding", "size", "fabric"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-BEDDING-001",
+    "priority": 76,
+    "owner": "merchandising",
+    "content": "夏季凉感四件套提供 1.5 米床和 1.8 米床两种规格。1.8 米床建议选择被套 220cm x 240cm、床笠 180cm x 200cm x 30cm 的版本。\n\n面料为锦氨混纺凉感材质，首次使用前建议轻柔水洗；若床垫厚度超过 30cm，应提醒用户确认床笠包裹深度。"
+  },
+  {
+    "title": "婴儿推车适用年龄与承重",
+    "category": "product",
+    "tags": ["stroller", "baby", "weight"],
+    "source": "商品知识中心",
+    "source_ref": "PRODUCT-STROLLER-001",
+    "priority": 74,
+    "owner": "merchandising",
+    "content": "轻便型婴儿推车适用年龄通常为 6 个月至 3 岁，建议承重不超过 15kg。\n\n若用户家中宝宝未满 6 个月，应优先推荐可平躺并带减震的高景观款；冬季脚套和雨罩一般为附赠配件，需以页面说明为准。"
+  },
+  {
+    "title": "618 跨店满减规则",
+    "category": "campaign",
+    "tags": ["618", "campaign", "coupon"],
+    "source": "营销活动中心",
+    "source_ref": "CAMPAIGN-618-001",
+    "priority": 94,
+    "owner": "growth-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "618 大促期间，平台跨店满减门槛为每满 300 元减 50 元，可与店铺券叠加使用，但通常不可与同类型平台大额神券重复叠加。\n\n发生退款时，跨店满减优惠会按商品实付占比分摊；若退款后整单不再满足门槛，系统可能回收部分优惠。"
+  },
+  {
+    "title": "新客首单优惠券规则",
+    "category": "campaign",
+    "tags": ["new-user", "coupon", "campaign"],
+    "source": "营销活动中心",
+    "source_ref": "CAMPAIGN-NEW-001",
+    "priority": 87,
+    "owner": "growth-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "新客首单优惠券仅限账号历史首笔实物商品订单使用，同一手机号、同一设备或同一支付账户命中风控时可能无法领取。\n\n若订单取消或退款，已核销的新客券不退回；若用户未实际支付成功，未核销的优惠券会在有效期内自动返还。"
+  },
+  {
+    "title": "会员积分抵扣规则",
+    "category": "campaign",
+    "tags": ["points", "membership", "campaign"],
+    "source": "会员运营中心",
+    "source_ref": "CAMPAIGN-POINTS-001",
+    "priority": 81,
+    "owner": "membership-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "会员积分可在结算页按指定比例抵扣订单金额，100 积分通常可抵扣 1 元，具体以收银台展示为准。\n\n若订单发生部分退款，已使用积分按退款商品的积分分摊比例返还；若整单退款成功，系统会在退款完成后 24 小时内退回可返还积分。"
+  },
+  {
+    "title": "预售定金与尾款规则",
+    "category": "campaign",
+    "tags": ["presale", "deposit", "campaign"],
+    "source": "营销活动中心",
+    "source_ref": "CAMPAIGN-PRESALE-001",
+    "priority": 85,
+    "owner": "growth-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "预售订单通常分为定金支付和尾款支付两个阶段。用户在定金阶段锁定优惠名额，需在尾款时间内完成支付。\n\n若因个人原因未按时支付尾款，已支付定金默认不退；若活动页明确标注“定金可退”或因商家责任无法发货，则按活动说明处理退款。"
+  },
+  {
+    "title": "直播间赠品发放规则",
+    "category": "campaign",
+    "tags": ["livestream", "gift", "campaign"],
+    "source": "直播运营中心",
+    "source_ref": "CAMPAIGN-LIVE-001",
+    "priority": 83,
+    "owner": "live-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "直播间赠品以用户下单时页面展示和主播口播规则为准，赠品通常随主商品一并发出，部分赠品会单独补寄。\n\n若用户反馈少发赠品，应先核对订单快照、活动页面和发货清单；确认少发后，可按补发或补偿方案处理。"
+  },
+  {
+    "title": "以旧换新活动说明",
+    "category": "campaign",
+    "tags": ["trade-in", "campaign", "recycle"],
+    "source": "营销活动中心",
+    "source_ref": "CAMPAIGN-TRADEIN-001",
+    "priority": 75,
+    "owner": "growth-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "以旧换新补贴由旧机回收价和平台活动补贴组成，最终补贴金额以回收质检结果和下单页面展示为准。\n\n若旧机未按要求寄回、质检与申报严重不符，平台有权追回补贴差额，客服需提醒用户先确认活动页面细则。"
+  },
+  {
+    "title": "企业采购优惠与开票说明",
+    "category": "campaign",
+    "tags": ["enterprise", "invoice", "campaign"],
+    "source": "企业客户运营中心",
+    "source_ref": "CAMPAIGN-B2B-001",
+    "priority": 69,
+    "owner": "b2b-ops",
+    "effective_from": "2024-01-01T00:00:00Z",
+    "effective_to": "2027-12-31T23:59:59Z",
+    "content": "企业采购订单单笔满 5000 元可申请专属折扣，是否可叠加店铺券需以企业采购频道规则为准。\n\n专票通常在企业资质审核通过后开具，若用户要求拆票或变更抬头，需要提交新的开票申请并由财税同学复核。"
+  },
+  {
+    "title": "售后申请 SOP",
+    "category": "sop",
+    "tags": ["after-sales", "workflow", "sop"],
+    "source": "客服 SOP 手册",
+    "source_ref": "SOP-AFTERSALES-001",
+    "priority": 93,
+    "owner": "service-ops",
+    "content": "用户申请售后时，客服需先确认订单状态、商品问题类型和商品完整性，再引导用户选择退货、换货或维修。\n\n若订单号已明确且诉求清楚，可直接告知用户准备问题图片、保留包装，并在售后单备注中记录问题现象和客服判断。"
+  },
+  {
+    "title": "物流异常处理 SOP",
+    "category": "sop",
+    "tags": ["logistics", "exception", "sop"],
+    "source": "客服 SOP 手册",
+    "source_ref": "SOP-LOGISTICS-001",
+    "priority": 82,
+    "owner": "service-ops",
+    "content": "如用户反馈物流停滞、签收异常或派送超时，客服需先核对最新物流节点，再判断是否已超过承诺时效。\n\n对于超过 48 小时未更新的订单，应创建物流催派工单；若显示已签收但用户未收到，应登记异常签收并同步风控。"
+  },
+  {
+    "title": "退款升级处理 SOP",
+    "category": "sop",
+    "tags": ["refund", "escalation", "sop"],
+    "source": "客服 SOP 手册",
+    "source_ref": "SOP-REFUND-001",
+    "priority": 79,
+    "owner": "service-ops",
+    "content": "当用户咨询退款进度时，优先通过退款工具或后台查询最新节点；若已超过承诺时效仍未到账，应记录支付渠道并升级财务工单。\n\n若用户情绪激动或多次催促，可先同步标准到账时效，再承诺由人工客服继续跟进。"
+  },
+  {
+    "title": "投诉升级转人工 SOP",
+    "category": "sop",
+    "tags": ["complaint", "handoff", "sop"],
+    "source": "客服 SOP 手册",
+    "source_ref": "SOP-COMPLAINT-001",
+    "priority": 96,
+    "owner": "service-ops",
+    "content": "当用户明确提出投诉、赔偿、法律责任或要求升级处理时，机器人和一线客服都不应直接承诺赔偿金额。\n\n标准动作是收集订单号、问题描述和证据材料，生成转人工摘要，并标记为高风险投诉场景。"
+  },
+  {
+    "title": "敏感赔偿诉求处理规范",
+    "category": "sop",
+    "tags": ["compensation", "risk", "sop"],
+    "source": "履约风控手册",
+    "source_ref": "SOP-RISK-001",
+    "priority": 91,
+    "owner": "risk-ops",
+    "content": "涉及“假一赔十”“三倍赔偿”“违法投诉”等敏感诉求时，客服不得自行引用法律条款作出定性判断。\n\n应统一回复需要由人工客服结合订单、商品信息和证据进一步核实，并避免给出超出规则的口头承诺。"
+  }
+]

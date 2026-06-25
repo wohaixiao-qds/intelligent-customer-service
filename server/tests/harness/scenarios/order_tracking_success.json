@@ -1,0 +1,25 @@
+{
+  "name": "order_tracking_success",
+  "message": "帮我查一下订单 A123456 走到哪里了",
+  "persisted_state": {},
+  "tool_results": [
+    {
+      "tool_name": "query_logistics",
+      "status": "success",
+      "data": {
+        "lookup_key": "A123456",
+        "shipping_status": "in_transit",
+        "latest_node": "已到达上海转运中心",
+        "estimated_delivery": "2026-06-25"
+      }
+    }
+  ],
+  "expectations": {
+    "action": "reply",
+    "intent": "transaction",
+    "scenario": "order_tracking",
+    "tool_names": ["query_logistics"],
+    "answer_contains": ["上海转运中心", "2026-06-25"],
+    "risk_level": "low"
+  }
+}

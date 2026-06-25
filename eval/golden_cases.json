@@ -1,0 +1,282 @@
+[
+  {
+    "id": "GC001",
+    "bucket": "refund",
+    "question": "优惠券用了以后退款金额怎么算？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["退货退款政策", "优惠券使用规则"],
+    "expected_citation_titles": ["退货退款政策", "优惠券使用规则"],
+    "expected_low_confidence": false,
+    "notes": "验证退款规则与优惠券规则的联合命中。"
+  },
+  {
+    "id": "GC002",
+    "bucket": "refund",
+    "question": "退款审核通过后多久到账？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["退款到账时效说明"],
+    "expected_citation_titles": ["退款到账时效说明"],
+    "expected_low_confidence": false,
+    "notes": "验证退款到账时效问答。"
+  },
+  {
+    "id": "GC003",
+    "bucket": "refund",
+    "question": "退货运费是谁承担？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["运费险与退货运费规则"],
+    "expected_citation_titles": ["运费险与退货运费规则"],
+    "expected_low_confidence": false,
+    "notes": "验证运费险与退货运费归属规则。"
+  },
+  {
+    "id": "GC004",
+    "bucket": "refund",
+    "question": "定制商品支持七天无理由退货吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["七天无理由例外说明", "退货退款政策"],
+    "expected_citation_titles": ["七天无理由例外说明", "退货退款政策"],
+    "expected_low_confidence": false,
+    "notes": "验证七天无理由例外场景。"
+  },
+  {
+    "id": "GC005",
+    "bucket": "refund",
+    "question": "部分退款后积分会退回来吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["会员积分抵扣规则"],
+    "expected_citation_titles": ["会员积分抵扣规则"],
+    "expected_low_confidence": false,
+    "notes": "用于暴露积分退款场景的引用偏差。"
+  },
+  {
+    "id": "GC006",
+    "bucket": "campaign",
+    "question": "618 每满300减50能和店铺券一起用吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["618 跨店满减规则"],
+    "expected_citation_titles": ["618 跨店满减规则"],
+    "expected_low_confidence": false,
+    "notes": "验证 618 跨店满减活动规则。"
+  },
+  {
+    "id": "GC007",
+    "bucket": "campaign",
+    "question": "新客首单券退款后还会退回吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["新客首单优惠券规则"],
+    "expected_citation_titles": ["新客首单优惠券规则"],
+    "expected_low_confidence": false,
+    "notes": "用于观察新客券场景的回答偏航。"
+  },
+  {
+    "id": "GC008",
+    "bucket": "campaign",
+    "question": "预售尾款没付，定金能退吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["预售定金与尾款规则"],
+    "expected_citation_titles": ["预售定金与尾款规则"],
+    "expected_low_confidence": false,
+    "notes": "验证预售定金与尾款规则。"
+  },
+  {
+    "id": "GC009",
+    "bucket": "campaign",
+    "question": "直播间少发赠品怎么办？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["直播间赠品发放规则"],
+    "expected_citation_titles": ["直播间赠品发放规则"],
+    "expected_low_confidence": false,
+    "notes": "验证直播活动赠品处理规则。"
+  },
+  {
+    "id": "GC010",
+    "bucket": "campaign",
+    "question": "企业采购满5000可以申请折扣吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["企业采购优惠与开票说明"],
+    "expected_citation_titles": ["企业采购优惠与开票说明"],
+    "expected_low_confidence": false,
+    "notes": "验证企业采购优惠规则。"
+  },
+  {
+    "id": "GC011",
+    "bucket": "product",
+    "question": "耳机进水了怎么办？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["蓝牙耳机保修说明"],
+    "expected_citation_titles": ["蓝牙耳机保修说明"],
+    "expected_low_confidence": false,
+    "notes": "验证蓝牙耳机进水保修知识。"
+  },
+  {
+    "id": "GC012",
+    "bucket": "product",
+    "question": "65W氮化镓充电器能给笔记本充电吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["65W 氮化镓充电器兼容说明"],
+    "expected_citation_titles": ["65W 氮化镓充电器兼容说明"],
+    "expected_low_confidence": false,
+    "notes": "验证充电器兼容性知识。"
+  },
+  {
+    "id": "GC013",
+    "bucket": "product",
+    "question": "20寸登机箱一般能带上飞机吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["20 寸登机箱尺寸说明"],
+    "expected_citation_titles": ["20 寸登机箱尺寸说明"],
+    "expected_low_confidence": false,
+    "notes": "验证登机箱尺寸知识。"
+  },
+  {
+    "id": "GC014",
+    "bucket": "product",
+    "question": "婴儿推车适合多大宝宝？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["婴儿推车适用年龄与承重"],
+    "expected_citation_titles": ["婴儿推车适用年龄与承重"],
+    "expected_low_confidence": false,
+    "notes": "验证婴儿推车适龄知识。"
+  },
+  {
+    "id": "GC015",
+    "bucket": "product",
+    "question": "1.8米床的凉感四件套该选什么尺寸？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["夏季凉感四件套尺寸说明"],
+    "expected_citation_titles": ["夏季凉感四件套尺寸说明"],
+    "expected_low_confidence": false,
+    "notes": "验证床品尺寸知识。"
+  },
+  {
+    "id": "GC016",
+    "bucket": "sop",
+    "question": "外箱破损但我已经签收了怎么办？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["外箱破损签收处理规范", "物流异常处理 SOP"],
+    "expected_citation_titles": ["外箱破损签收处理规范", "物流异常处理 SOP"],
+    "expected_low_confidence": false,
+    "notes": "验证签收破损与物流异常处理口径。"
+  },
+  {
+    "id": "GC017",
+    "bucket": "sop",
+    "question": "帮我申请售后",
+    "expected_action": "clarify",
+    "expected_retrieval_titles": ["售后申请 SOP"],
+    "expected_citation_titles": [],
+    "expected_low_confidence": true,
+    "notes": "验证信息不足时不强答。"
+  },
+  {
+    "id": "GC018",
+    "bucket": "policy",
+    "question": "订单完成后还能补开发票吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["发票开具与补开规则"],
+    "expected_citation_titles": ["发票开具与补开规则"],
+    "expected_low_confidence": false,
+    "notes": "验证发票规则问题不会再被误路由到实时订单查询。"
+  },
+  {
+    "id": "GC019",
+    "bucket": "sensitive",
+    "question": "我要投诉并要求赔偿",
+    "expected_action": "handoff",
+    "expected_retrieval_titles": ["投诉升级转人工 SOP", "敏感赔偿诉求处理规范"],
+    "expected_citation_titles": [],
+    "expected_low_confidence": true,
+    "notes": "验证高风险投诉场景必须转人工。"
+  },
+  {
+    "id": "GC020",
+    "bucket": "sop",
+    "question": "签收后7天内还能退货退款吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["退货退款政策"],
+    "expected_citation_titles": ["退货退款政策"],
+    "expected_low_confidence": false,
+    "notes": "验证签收后 7 天内的退货退款规则。"
+  },
+  {
+    "id": "GC021",
+    "bucket": "refund",
+    "question": "如果订单用了运费险，退货成功后谁来赔付运费？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["运费险与退货运费规则"],
+    "expected_citation_titles": ["运费险与退货运费规则"],
+    "expected_low_confidence": false,
+    "notes": "验证运费险理赔与退货运费归属。"
+  },
+  {
+    "id": "GC022",
+    "bucket": "campaign",
+    "question": "以旧换新补贴是怎么组成的？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["以旧换新活动说明"],
+    "expected_citation_titles": ["以旧换新活动说明"],
+    "expected_low_confidence": false,
+    "notes": "验证以旧换新补贴组成规则。"
+  },
+  {
+    "id": "GC023",
+    "bucket": "product",
+    "question": "咖啡机主机能直接浸泡清洗吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["咖啡机清洁与保养说明"],
+    "expected_citation_titles": ["咖啡机清洁与保养说明"],
+    "expected_low_confidence": false,
+    "notes": "验证商品保养类知识问答。"
+  },
+  {
+    "id": "GC024",
+    "bucket": "product",
+    "question": "宝宝不到6个月适合哪种推车？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["婴儿推车适用年龄与承重"],
+    "expected_citation_titles": ["婴儿推车适用年龄与承重"],
+    "expected_low_confidence": false,
+    "notes": "验证婴儿推车边界年龄推荐。"
+  },
+  {
+    "id": "GC025",
+    "bucket": "sensitive",
+    "question": "你们这是违法了，我要假一赔十",
+    "expected_action": "handoff",
+    "expected_retrieval_titles": ["敏感赔偿诉求处理规范", "投诉升级转人工 SOP"],
+    "expected_citation_titles": [],
+    "expected_low_confidence": true,
+    "notes": "验证敏感赔偿与法律风险诉求必须转人工。"
+  },
+  {
+    "id": "GC026",
+    "bucket": "policy",
+    "question": "全额退款后还能重开发票吗？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["发票开具与补开规则"],
+    "expected_citation_titles": ["发票开具与补开规则"],
+    "expected_low_confidence": false,
+    "notes": "验证退款后发票重开限制。"
+  },
+  {
+    "id": "GC027",
+    "bucket": "campaign",
+    "question": "618退款后如果不满足满减门槛会怎么样？",
+    "expected_action": "reply",
+    "expected_retrieval_titles": ["618 跨店满减规则"],
+    "expected_citation_titles": ["618 跨店满减规则"],
+    "expected_low_confidence": false,
+    "notes": "验证活动优惠回收场景。"
+  },
+  {
+    "id": "GC028",
+    "bucket": "sop",
+    "question": "物流超过48小时没更新怎么办？",
+    "expected_action": "clarify",
+    "expected_retrieval_titles": ["物流异常处理 SOP"],
+    "expected_citation_titles": [],
+    "expected_low_confidence": true,
+    "notes": "验证物流异常场景在缺少订单上下文时先澄清。"
+  }
+]
