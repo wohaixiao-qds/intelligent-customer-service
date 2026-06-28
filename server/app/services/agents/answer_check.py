@@ -1,11 +1,19 @@
 from __future__ import annotations
 
+from app.policies.rules import ANSWER_ALIGNMENT_SIMILARITY_THRESHOLD
 from app.services.agents.state import AgentState
 from app.services.agents.topic_signals import (
     detect_hit_topics,
     detect_query_topics,
     scenario_primary_topic,
 )
+from app.services.embedding import embed_text
+
+
+def _cosine_similarity(left: list[float], right: list[float]) -> float:
+    """向量已 L2 归一化，点积即余弦。"""
+
+    return sum(a * b for a, b in zip(left, right, strict=True))
 
 
 def check_answer_alignment(state: AgentState) -> AgentState:
@@ -29,11 +37,18 @@ def check_answer_alignment(state: AgentState) -> AgentState:
     top_hit = hits[0]
     hit_topics = detect_hit_topics(top_hit.title, top_hit.content, top_hit.category)
 
-    if not query_topics:
+    # 向量语义对齐优先：query 与 top_hit 内容余弦超过阈值即视为对齐，
+    # 避免关键词主题表覆盖不全（如"充电器/登机箱/婴儿推车"）把正确命中误判成跑题。
+    similarity = _cosine_similarity(embed_text(query), embed_text(top_hit.content))
+    if similarity >= ANSWER_ALIGNMENT_SIMILARITY_THRESHOLD:
         return {
             "answer_alignment": "aligned",
             "answer_conflict_reason": None,
-            "topic_signals": {"query_topics": [], "hit_topics": hit_topics},
+            "topic_signals": {
+                "query_topics": query_topics,
+                "hit_topics": hit_topics,
+                "semantic_alignment": round(similarity, 4),
+            },
         }
 
     overlap = set(query_topics) & set(hit_topics)
@@ -41,7 +56,11 @@ def check_answer_alignment(state: AgentState) -> AgentState:
         return {
             "answer_alignment": "aligned",
             "answer_conflict_reason": None,
-            "topic_signals": {"query_topics": query_topics, "hit_topics": hit_topics},
+            "topic_signals": {
+                "query_topics": query_topics,
+                "hit_topics": hit_topics,
+                "semantic_alignment": round(similarity, 4),
+            },
         }
 
     if not hit_topics:

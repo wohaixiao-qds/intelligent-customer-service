@@ -144,3 +144,113 @@ def test_route_query_prioritizes_complaint_over_refund_context() -> None:
 
     assert state["scenario"] == "complaint_escalation"
     assert "高风险诉求" in state["decision_reason"]
+
+
+def test_route_query_routes_after_sales_process_question_to_after_sales_knowledge() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="怎么申请售后？"),
+            "normalized_query": "怎么申请售后？",
+        }
+    )
+
+    assert state["scenario"] == "sop_qa"
+    assert state["category_hint"] == "after_sales"
+    assert "售后流程咨询" in state["decision_reason"]
+
+
+def test_route_query_routes_after_sales_rule_question_to_after_sales_knowledge() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="耳机进水了还能保修吗？"),
+            "normalized_query": "耳机进水了还能保修吗？",
+        }
+    )
+
+    assert state["scenario"] == "policy_qa"
+    assert state["category_hint"] == "after_sales"
+    assert "售后规则咨询" in state["decision_reason"]
+
+
+def test_route_query_prioritizes_after_sales_apply_for_repair_request() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="我要申请维修"),
+            "normalized_query": "我要申请维修",
+        }
+    )
+
+    assert state["scenario"] == "after_sales_apply"
+    assert state["category_hint"] == "after_sales"
+
+
+def test_route_query_prioritizes_after_sales_progress_for_case_lookup() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="售后单号 AS20260626001 到哪一步了？"),
+            "normalized_query": "售后单号 AS20260626001 到哪一步了？",
+            "resolved_facts": {"after_sales_case_id": "AS20260626001"},
+        }
+    )
+
+    assert state["scenario"] == "after_sales_progress"
+    assert state["category_hint"] == "after_sales"
+
+
+def test_route_query_prioritizes_after_sales_progress_for_stuck_detection_status() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="售后一直卡在检测中怎么办？"),
+            "normalized_query": "售后一直卡在检测中怎么办？",
+        }
+    )
+
+    assert state["scenario"] == "after_sales_progress"
+    assert state["category_hint"] == "after_sales"
+
+
+def test_route_query_prioritizes_complaint_for_after_sales_dispute_when_llm_disabled() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="你们说不是质量问题我不认可"),
+            "normalized_query": "你们说不是质量问题我不认可",
+        }
+    )
+
+    assert state["scenario"] == "complaint_escalation"
+
+
+def test_route_query_keeps_return_shipping_question_on_process_path() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="退货怎么寄回去？"),
+            "normalized_query": "退货怎么寄回去？",
+        }
+    )
+
+    assert state["scenario"] == "sop_qa"
+    assert state["category_hint"] == "after_sales"
+
+
+def test_route_query_routes_after_sales_material_requirement_to_policy_qa() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="申请售后需要准备什么材料？"),
+            "normalized_query": "申请售后需要准备什么材料？",
+        }
+    )
+
+    assert state["scenario"] == "policy_qa"
+    assert state["category_hint"] == "after_sales"
+
+
+def test_route_query_routes_return_shipping_fee_question_to_sop_qa() -> None:
+    state = route_query(
+        {
+            "request": ChatRequest(message="退货运费谁承担？"),
+            "normalized_query": "退货运费谁承担？",
+        }
+    )
+
+    assert state["scenario"] == "sop_qa"
+    assert state["category_hint"] == "after_sales"

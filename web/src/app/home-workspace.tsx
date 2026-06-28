@@ -58,8 +58,18 @@ type HealthResponse = {
 export function HomeWorkspace() {
   const [health, setHealth] = useState<string>("checking");
   const [knowledgeItems, setKnowledgeItems] = useState<KnowledgeItem[]>([]);
-  const [recentSessions] = useState<RecentSession[]>(() => readRecentSessions());
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setRecentSessions(readRecentSessions());
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;

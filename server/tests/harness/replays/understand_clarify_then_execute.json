@@ -1,0 +1,54 @@
+{
+  "name": "understand_clarify_then_execute",
+  "source": "understand_multi_turn_2026_06",
+  "issue_type": "bare_entity_then_execute",
+  "turns": [
+    {
+      "message": "订单号 A12345",
+      "understand_payload": {
+        "dialog_act": "clarify",
+        "intent": "unknown",
+        "facts": {"order_id": "A12345"},
+        "ready_to_execute": false,
+        "one_question": "您是想查这笔订单的物流、退款进度，还是发起售后？",
+        "continue_strength": "none",
+        "confidence": 0.8,
+        "reason": "只提供了一个订单号，没有明确诉求"
+      },
+      "expectations": {
+        "action": "clarify",
+        "answer_contains": ["物流"]
+      }
+    },
+    {
+      "message": "帮我查一下物流",
+      "understand_payload": {
+        "dialog_act": "execute",
+        "intent": "order_tracking",
+        "facts": {"order_id": "A12345"},
+        "ready_to_execute": true,
+        "one_question": "",
+        "continue_strength": "hard",
+        "confidence": 0.85,
+        "reason": "明确查物流且订单号已具备"
+      },
+      "tool_results": [
+        {
+          "tool_name": "query_logistics",
+          "status": "success",
+          "data": {
+            "lookup_key": "A12345",
+            "shipping_status": "in_transit",
+            "latest_node": "已到达上海转运中心",
+            "estimated_delivery": "2026-06-25"
+          }
+        }
+      ],
+      "expectations": {
+        "action": "reply",
+        "tool_names": ["query_logistics"],
+        "answer_contains": ["上海转运中心"]
+      }
+    }
+  ]
+}

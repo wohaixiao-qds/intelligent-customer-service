@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from app.services.agents.continuity import infer_task_card_from_persisted_state
 from app.services.agents.state import AgentState
 from app.services.query_rewrite import normalize_query
 
@@ -10,8 +11,12 @@ _ORDER_ID_PATTERNS = (
     re.compile(r"\b([A-Z]{1,4}\d{4,20})\b"),
 )
 _REFUND_ID_PATTERNS = (
-    re.compile(r"(?:退款单号|退款单|售后单号)\s*[:：]?\s*([A-Za-z0-9_-]{4,32})"),
+    re.compile(r"(?:退款单号|退款单)\s*[:：]?\s*([A-Za-z0-9_-]{4,32})"),
     re.compile(r"\b(R[A-Z0-9_-]{5,32})\b"),
+)
+_AFTER_SALES_CASE_ID_PATTERNS = (
+    re.compile(r"(?:售后单号|售后单|维修单号)\s*[:：]?\s*([A-Za-z0-9_-]{4,32})"),
+    re.compile(r"\b(AS[A-Z0-9_-]{5,32})\b"),
 )
 _PHONE_SUFFIX_PATTERN = re.compile(r"(?:手机号后四位|尾号|后四位)\s*[:：]?\s*(\d{4})")
 _TRACKING_NO_PATTERN = re.compile(r"(?:运单号|快递单号|物流单号)\s*[:：]?\s*([A-Za-z0-9_-]{6,32})")
@@ -20,6 +25,15 @@ _AFTER_SALES_TYPE_PATTERNS = {
     "换货": re.compile(r"换货"),
     "维修": re.compile(r"维修"),
 }
+_AFTER_SALES_DESCRIPTION_NOISE_PATTERNS = (
+    re.compile(r"(?:订单号|订单|售后单号|售后单|维修单号)\s*[:：]?\s*[A-Za-z0-9_-]{4,32}"),
+    re.compile(r"(?:退款单号|退款单)\s*[:：]?\s*[A-Za-z0-9_-]{4,32}"),
+    re.compile(r"\b(?:AS[A-Z0-9_-]{5,32}|R[A-Z0-9_-]{5,32}|[A-Z]{1,4}\d{4,20})\b"),
+    re.compile(r"(帮我|给我|我要|我想|麻烦|请|发起|申请|安排|处理)"),
+    re.compile(r"(售后|退货|换货|维修|补件|补发)"),
+    re.compile(r"(一下|一下子|下|看看|查查|查询|帮忙)"),
+    re.compile(r"[，,。；;：:\s]+"),
+)
 
 
 def build_context(state: AgentState) -> AgentState:
@@ -58,6 +72,11 @@ def build_context(state: AgentState) -> AgentState:
         recent_messages=recent_messages,
         missing_slots=missing_slots,
     )
+    task_card = infer_task_card_from_persisted_state(
+        persisted_state=persisted_state,
+        resolved_facts=resolved_facts,
+        missing_slots=missing_slots,
+    )
 
     return {
         "raw_query": request.message,
@@ -67,6 +86,8 @@ def build_context(state: AgentState) -> AgentState:
         "resolved_facts": resolved_facts,
         "slots": slots,
         "missing_slots": missing_slots,
+        "task_card": task_card,
+        "continuity_mode": str(task_card.get("continuity_mode") or "new_task"),
     }
 
 
@@ -79,12 +100,20 @@ def _extract_slots(query: str) -> dict[str, str]:
             slots["refund_id"] = match.group(1)
             break
 
+    for pattern in _AFTER_SALES_CASE_ID_PATTERNS:
+        match = pattern.search(query)
+        if match:
+            slots["after_sales_case_id"] = match.group(1)
+            break
+
     for pattern in _ORDER_ID_PATTERNS:
         match = pattern.search(query)
         if not match:
             continue
         candidate = match.group(1)
         if candidate == slots.get("refund_id"):
+            continue
+        if candidate == slots.get("after_sales_case_id"):
             continue
         slots["order_id"] = candidate
         break
@@ -102,7 +131,43 @@ def _extract_slots(query: str) -> dict[str, str]:
             slots["after_sales_type"] = after_sales_type
             break
 
+    issue_description = _extract_after_sales_issue_description(query, slots)
+    if issue_description:
+        slots["issue_description"] = issue_description
+
     return slots
+
+
+def _extract_after_sales_issue_description(
+    query: str,
+    slots: dict[str, str],
+) -> str | None:
+    has_after_sales_context = bool(slots.get("after_sales_type")) or any(
+        keyword in query for keyword in ("售后", "退货", "换货", "维修", "补件", "补发")
+    )
+    if not has_after_sales_context:
+        return None
+
+    candidate = query
+    for pattern in _AFTER_SALES_DESCRIPTION_NOISE_PATTERNS:
+        candidate = pattern.sub(" ", candidate)
+
+    candidate = re.sub(r"\s+", " ", candidate).strip(" ，,。；;：:")
+    if len(candidate) < 4:
+        return None
+
+    generic_phrases = {
+        "怎么弄",
+        "怎么办",
+        "怎么处理",
+        "处理",
+        "申请",
+        "售后",
+    }
+    if candidate in generic_phrases:
+        return None
+
+    return candidate
 
 
 def _sanitize_persisted_facts(

@@ -70,6 +70,7 @@ def test_decision_falls_back_to_handoff_on_tool_timeout() -> None:
                     "data": {},
                     "error_code": "tool_timeout",
                     "error_message": "timeout",
+                    "fallback_action": "handoff",
                 }
             ],
         }
@@ -78,6 +79,56 @@ def test_decision_falls_back_to_handoff_on_tool_timeout() -> None:
     assert state["next_action"] == "handoff"
     assert state["response_mode"] == "direct_response"
     assert "超时" in state["decision_reason"]
+
+
+def test_decision_uses_tool_fallback_action_for_after_sales_timeout() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="帮我查下售后单 AS20260626001 到哪一步了"),
+            "scenario": "after_sales_progress",
+            "resolved_facts": {"after_sales_case_id": "AS20260626001"},
+            "tool_status": "tool_timeout",
+            "tool_results": [
+                {
+                    "tool_name": "query_after_sales_case",
+                    "status": "timeout",
+                    "data": {},
+                    "error_code": "tool_timeout",
+                    "error_message": "timeout",
+                    "fallback_action": "handoff",
+                }
+            ],
+        }
+    )
+
+    assert state["next_action"] == "handoff"
+    assert state["response_mode"] == "direct_response"
+    assert "售后工具调用超时" in state["decision_reason"]
+
+
+def test_decision_uses_tool_fallback_action_for_after_sales_failure() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="帮我查下售后单 AS20260626001 到哪一步了"),
+            "scenario": "after_sales_progress",
+            "resolved_facts": {"after_sales_case_id": "AS20260626001"},
+            "tool_status": "tool_failed",
+            "tool_results": [
+                {
+                    "tool_name": "query_after_sales_case",
+                    "status": "failed",
+                    "data": {},
+                    "error_code": "tool_runtime_error",
+                    "error_message": "downstream unavailable",
+                    "fallback_action": "clarify",
+                }
+            ],
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert state["response_mode"] == "direct_response"
+    assert "售后工具调用失败" in state["decision_reason"]
 
 
 def test_decision_clarifies_unknown_scenario_instead_of_defaulting_to_retrieval() -> None:
@@ -127,3 +178,132 @@ def test_decision_keeps_retrieval_for_policy_question_with_clear_question_cue() 
     assert state["next_action"] == "reply"
     assert state["response_mode"] == "retrieval"
     assert "执行或处理请求" not in state["decision_reason"]
+
+
+def test_decision_keeps_retrieval_for_after_sales_process_question_with_question_cue() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="怎么申请售后？"),
+            "normalized_query": "怎么申请售后？",
+            "intent": "sop",
+            "scenario": "sop_qa",
+            "route_status": "valid",
+            "route_signals": {"detected_topics": ["after_sales"]},
+        }
+    )
+
+    assert state["next_action"] == "reply"
+    assert state["response_mode"] == "retrieval"
+
+
+def test_decision_clarifies_after_sales_apply_without_required_slots() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="帮我申请售后"),
+            "normalized_query": "帮我申请售后",
+            "intent": "sop",
+            "scenario": "after_sales_apply",
+            "route_status": "valid",
+            "resolved_facts": {},
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert "order_id" in state["missing_slots"]
+    assert "after_sales_type" in state["missing_slots"]
+    assert "issue_description" in state["missing_slots"]
+
+
+def test_decision_clarifies_after_sales_apply_with_only_order_id() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="订单号 A123456，帮我申请售后"),
+            "normalized_query": "订单号 A123456，帮我申请售后",
+            "scenario": "after_sales_apply",
+            "route_status": "valid",
+            "resolved_facts": {"order_id": "A123456"},
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert state["missing_slots"] == ["after_sales_type", "issue_description"]
+
+
+def test_decision_clarifies_after_sales_apply_with_only_after_sales_type() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="我要申请换货"),
+            "normalized_query": "我要申请换货",
+            "scenario": "after_sales_apply",
+            "route_status": "valid",
+            "resolved_facts": {"after_sales_type": "换货"},
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert state["missing_slots"] == ["order_id", "issue_description"]
+
+
+def test_decision_clarifies_after_sales_apply_with_order_and_type_but_without_issue() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="订单号 A123456 我要申请换货"),
+            "normalized_query": "订单号 A123456 我要申请换货",
+            "scenario": "after_sales_apply",
+            "route_status": "valid",
+            "resolved_facts": {"order_id": "A123456", "after_sales_type": "换货"},
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert state["missing_slots"] == ["issue_description"]
+
+
+def test_decision_replies_with_capability_boundary_after_sales_apply_slots_ready() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="订单号 A123456 我要申请换货，屏幕碎了而且有明显划痕"),
+            "normalized_query": "订单号 A123456 我要申请换货，屏幕碎了而且有明显划痕",
+            "scenario": "after_sales_apply",
+            "route_status": "valid",
+            "resolved_facts": {
+                "order_id": "A123456",
+                "after_sales_type": "换货",
+                "issue_description": "屏幕碎了而且有明显划痕",
+            },
+        }
+    )
+
+    assert state["next_action"] == "reply"
+    assert state["response_mode"] == "direct_response"
+    assert state["clarify_reason_code"] == "after_sales_apply_intake_ready"
+
+
+def test_decision_uses_tool_for_after_sales_progress_with_case_id() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="售后单号 AS20260626001 到哪一步了"),
+            "normalized_query": "售后单号 AS20260626001 到哪一步了",
+            "scenario": "after_sales_progress",
+            "route_status": "valid",
+            "resolved_facts": {"after_sales_case_id": "AS20260626001"},
+        }
+    )
+
+    assert state["next_action"] == "tool"
+    assert state["response_mode"] == "tool"
+
+
+def test_decision_clarifies_after_sales_progress_without_lookup_key() -> None:
+    state = make_decision(
+        {
+            "request": ChatRequest(message="帮我查下售后进度"),
+            "normalized_query": "帮我查下售后进度",
+            "scenario": "after_sales_progress",
+            "route_status": "valid",
+            "resolved_facts": {},
+        }
+    )
+
+    assert state["next_action"] == "clarify"
+    assert "after_sales_case_id" in state["missing_slots"]

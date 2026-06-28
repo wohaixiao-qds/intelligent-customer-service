@@ -42,8 +42,13 @@ _TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "after_sales": (
         "售后",
+        "退货",
         "换货",
         "维修",
+        "售后单号",
+        "售后进度",
+        "维修进度",
+        "换货进度",
         "能修吗",
         "能维修吗",
         "修吗",
@@ -54,6 +59,13 @@ _TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
         "退货申请",
         "换货申请",
         "申请售后",
+        "材料",
+        "凭证",
+        "寄回",
+        "打包",
+        "入口",
+        "流程",
+        "时效",
     ),
     "complaint": (
         "投诉",
@@ -85,6 +97,7 @@ _SCENARIO_TOPIC_MAP = {
     "refund_progress": "refund",
     "campaign_qa": "campaign",
     "after_sales_apply": "after_sales",
+    "after_sales_progress": "after_sales",
     "complaint_escalation": "complaint",
     "policy_qa": "policy",
     "product_qa": "product",
@@ -93,6 +106,24 @@ _SCENARIO_TOPIC_MAP = {
 
 _MULTI_INTENT_CONNECTORS = ("顺便", "另外", "再帮我", "再帮忙", "同时", "还有", "并且", "顺带")
 _CLAUSE_SPLIT_PATTERN = re.compile(r"[，,；;。]\s*")
+_AFTER_SALES_POLICY_CUES = (
+    "还能",
+    "可以吗",
+    "能不能",
+    "是否",
+    "条件",
+    "规则",
+    "谁承担",
+    "几天内",
+    "材料",
+    "凭证",
+    "保修",
+    "需要准备什么",
+    "要准备什么",
+    "要提供哪些",
+)
+_AFTER_SALES_DISPUTE_CUES = ("不认可", "拒保", "争议", "复核", "复检")
+_AFTER_SALES_DISPUTE_CONTEXT = ("质量问题", "检测结果", "检测", "保修", "售后", "维修")
 
 
 def detect_query_topics(
@@ -107,8 +138,12 @@ def detect_query_topics(
         _append_unique(topics, "order")
     if bool(facts.get("refund_id")):
         _append_unique(topics, "refund")
-    if bool(facts.get("after_sales_type")):
+    if any(bool(facts.get(key)) for key in ("after_sales_type", "after_sales_case_id")):
         _append_unique(topics, "after_sales")
+    if _looks_like_after_sales_policy_query(message, topics):
+        _append_unique(topics, "policy")
+    if _looks_like_after_sales_dispute_query(message):
+        _append_unique(topics, "complaint")
 
     return topics
 
@@ -169,3 +204,13 @@ def _split_clauses(message: str) -> list[str]:
 def _append_unique(items: list[str], value: str) -> None:
     if value not in items:
         items.append(value)
+
+
+def _looks_like_after_sales_policy_query(message: str, topics: list[str]) -> bool:
+    return "after_sales" in topics and any(cue in message for cue in _AFTER_SALES_POLICY_CUES)
+
+
+def _looks_like_after_sales_dispute_query(message: str) -> bool:
+    return any(cue in message for cue in _AFTER_SALES_DISPUTE_CUES) and any(
+        cue in message for cue in _AFTER_SALES_DISPUTE_CONTEXT
+    )

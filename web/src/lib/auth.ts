@@ -46,3 +46,8 @@ export function clearAuthSession() {
 
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
 }
+
+// 仅判断当前是否持有可用 access token，供请求拦截器做前置校验。
+export function hasAuthToken(): boolean {
+  return Boolean(readAuthSession()?.accessToken);
+}

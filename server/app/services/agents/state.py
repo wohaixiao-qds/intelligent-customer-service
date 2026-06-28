@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, TypedDict
 from uuid import UUID
 
@@ -14,6 +14,7 @@ DecisionActionType = Literal["reply", "clarify", "tool", "handoff"]
 IntentType = Literal["product", "policy", "campaign", "sop", "transaction", "unknown"]
 ConversationStage = Literal["new", "clarifying", "resolving", "handoff"]
 ResponseMode = Literal["retrieval", "direct_response", "tool"]
+ContinuityMode = Literal["new_task", "task_continue", "memory_recall"]
 ToolStatus = Literal[
     "not_needed",
     "planned",
@@ -44,6 +45,8 @@ class AgentState(TypedDict, total=False):
     request: ChatRequest
     tenant_id: UUID
     persisted_state: PersistedConversationState
+    selected_skill: str
+    skill_metadata: dict[str, object]
     raw_query: str
     normalized_query: str
     recent_messages: list[dict[str, str]]
@@ -55,13 +58,35 @@ class AgentState(TypedDict, total=False):
     scenario: str
     intent_confidence: float
     category_hint: str | None
+    route_source: str | None
+    route_stage: str | None
+    recovery_reason: str | None
+    router_policy: dict[str, object]
+    recovery_path: list[str]
     route_status: RouteStatus
     route_conflict_reason: str | None
     should_reset_context: bool
     route_signals: dict[str, object]
+    task_card: dict[str, object]
+    continuity_mode: ContinuityMode
+    memory_recall_target: str | None
+    dialog_act: str
+    understand_intent: str
+    understand_confidence: float
+    understand_reason: str
+    understand_facts: dict[str, object]
+    ready_to_execute: bool
+    continue_strength: str
+    one_question: str
+    locked_answer: bool
+    input_risk_level: str
+    input_risk_tags: list[str]
+    emotion: str
+    urgency: float
     next_action: DecisionActionType
     response_mode: ResponseMode
     model_route: dict[str, object]
+    prompt_versions: dict[str, str]
     tool_calls: list[dict[str, object]]
     tool_results: list[dict[str, object]]
     tool_status: ToolStatus
@@ -100,6 +125,7 @@ class WorkflowTraceNode:
 class WorkflowRunResult:
     response: ChatResponsePayload
     response_log_id: UUID | None
+    selected_skill: str | None
     intent: str
     scenario: str | None
     category_hint: str | None
@@ -121,3 +147,4 @@ class WorkflowRunResult:
     handoff_reason: str | None
     handoff_payload: HandoffPayload | None
     state_snapshot: PersistedConversationState
+    llm_calls: list[dict[str, object]] = field(default_factory=list)

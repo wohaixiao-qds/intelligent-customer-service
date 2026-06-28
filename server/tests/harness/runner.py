@@ -1,15 +1,23 @@
 from __future__ import annotations
 
 import json
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from json import dumps
+from math import sqrt
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from app.core.config import settings
+from app.prompts import get_prompt_registry, reset_prompt_trace, set_prompt_registry
+from app.prompts.registry import PromptRegistry
 from app.schemas.chat import ChatContext, ChatContextMessage, ChatRequest
 from app.schemas.retrieval import RetrievalHit
 from app.services.agent_workflow import WorkflowRunResult, run_chat_workflow
+from app.services.agents.topic_signals import detect_hit_topics, detect_query_topics
 from tests.harness.schema import (
     HarnessReplayCase,
     HarnessScenarioCase,
@@ -17,6 +25,17 @@ from tests.harness.schema import (
     replay_dir,
     scenario_dir,
 )
+
+_MOCK_EMBED_TOPICS = (
+    "order",
+    "refund",
+    "campaign",
+    "after_sales",
+    "complaint",
+    "policy",
+    "product",
+)
+_HARNESS_PROMPT_NAMESPACE = uuid5(NAMESPACE_URL, "intelligent-customer-service/harness-prompts")
 
 
 def load_scenarios(path: Path | None = None) -> list[HarnessScenarioCase]:
@@ -38,8 +57,10 @@ def load_history_replays(path: Path | None = None) -> list[HarnessReplayCase]:
 
 
 def run_scenario_case(case: HarnessScenarioCase) -> WorkflowRunResult:
+    reset_prompt_trace()
+    session_id = _resolve_session_id(case.prompt_selector)
     request = ChatRequest(
-        session_id=uuid4(),
+        session_id=session_id,
         message=case.message,
         context=ChatContext(
             recent_messages=[
@@ -49,16 +70,42 @@ def run_scenario_case(case: HarnessScenarioCase) -> WorkflowRunResult:
         ),
     )
 
-    with (
-        patch(
-            "app.services.agents.runtime.retrieve_knowledge",
-            _mock_retrieval_hits(case.retrieval_hits),
-        ),
-        patch(
-            "app.services.agents.runtime.run_tools",
-            _mock_tools_results(case.tool_results),
-        ),
-    ):
+    with ExitStack() as stack:
+        _patch_prompt_registry(stack, case.prompt_publish_state)
+        if case.llm_router_payload is not None:
+            stack.enter_context(patch.object(settings, "llm_router_enabled", True))
+            stack.enter_context(
+                patch(
+                    "app.services.agents.llm_router.get_model_gateway",
+                    lambda: _FakeHarnessLLMGateway(case.llm_router_payload),
+                )
+            )
+        _patch_understand(stack, case.understand_payload)
+        _patch_synthesize(stack, case.synthesize_payload)
+        stack.enter_context(
+            patch(
+                "app.services.agents.runtime.retrieve_knowledge",
+                _mock_retrieval_hits(case.retrieval_hits),
+            )
+        )
+        stack.enter_context(
+            patch(
+                "app.services.agents.runtime.run_tools",
+                _mock_tools_results(case.tool_results),
+            )
+        )
+        stack.enter_context(
+            patch(
+                "app.services.agents.answer_check.embed_text",
+                _mock_embed_text,
+            )
+        )
+        stack.enter_context(
+            patch(
+                "app.services.agents.response.generate_answer_with_llm",
+                lambda *args, **kwargs: None,
+            )
+        )
         return run_chat_workflow(
             db=None,  # type: ignore[arg-type]
             tenant_id=uuid4(),
@@ -82,21 +129,49 @@ def run_history_replay(case: HarnessReplayCase) -> HarnessReplayRun:
     turn_results: list[WorkflowRunResult] = []
 
     for turn in case.turns:
+        reset_prompt_trace()
+        session_id = _resolve_session_id(turn.prompt_selector)
         request = ChatRequest(
-            session_id=uuid4(),
+            session_id=session_id,
             message=turn.message,
             context=ChatContext(recent_messages=recent_messages[-6:]),
         )
-        with (
-            patch(
-                "app.services.agents.runtime.retrieve_knowledge",
-                _mock_retrieval_hits(turn.retrieval_hits),
-            ),
-            patch(
-                "app.services.agents.runtime.run_tools",
-                _mock_tools_results(turn.tool_results),
-            ),
-        ):
+        with ExitStack() as stack:
+            _patch_prompt_registry(stack, turn.prompt_publish_state)
+            if turn.llm_router_payload is not None:
+                stack.enter_context(patch.object(settings, "llm_router_enabled", True))
+                stack.enter_context(
+                    patch(
+                        "app.services.agents.llm_router.get_model_gateway",
+                        lambda: _FakeHarnessLLMGateway(turn.llm_router_payload),
+                    )
+                )
+            _patch_understand(stack, turn.understand_payload)
+            _patch_synthesize(stack, turn.synthesize_payload)
+            stack.enter_context(
+                patch(
+                    "app.services.agents.runtime.retrieve_knowledge",
+                    _mock_retrieval_hits(turn.retrieval_hits),
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "app.services.agents.runtime.run_tools",
+                    _mock_tools_results(turn.tool_results),
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "app.services.agents.answer_check.embed_text",
+                    _mock_embed_text,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "app.services.agents.response.generate_answer_with_llm",
+                    lambda *args, **kwargs: None,
+                )
+            )
             result = run_chat_workflow(
                 db=None,  # type: ignore[arg-type]
                 tenant_id=uuid4(),
@@ -197,3 +272,100 @@ def _default_failed_result(tool_name: str) -> dict[str, object]:
         "error_code": "mock_tool_not_defined",
         "error_message": f"No harness mock configured for {tool_name}.",
     }
+
+
+def _mock_embed_text(text: str) -> list[float]:
+    topics = detect_query_topics(text)
+    if not topics:
+        topics = detect_hit_topics(text)
+
+    vector = [1.0 if topic in topics else 0.0 for topic in _MOCK_EMBED_TOPICS]
+    if not any(vector):
+        vector = [1.0] + [0.0] * (len(_MOCK_EMBED_TOPICS) - 1)
+
+    length = sqrt(sum(value * value for value in vector))
+    return [value / length for value in vector]
+
+
+class _FakeHarnessLLMResponse:
+    def __init__(self, output_text: str) -> None:
+        self.output_text = output_text
+
+
+class _FakeHarnessLLMGateway:
+    def __init__(self, payload: dict[str, object] | list[dict[str, object]]) -> None:
+        if isinstance(payload, list):
+            self._payloads = [dict(item) for item in payload]
+        else:
+            self._payloads = [dict(payload)]
+        self._index = 0
+
+    def generate(self, request, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+        payload = self._payloads[min(self._index, len(self._payloads) - 1)]
+        self._index += 1
+        return _FakeHarnessLLMResponse(dumps(payload, ensure_ascii=False))
+
+
+class _FakeHarnessTextGateway:
+    """Fake gateway for free-text LLM calls (e.g. synthesize)."""
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def generate(self, request, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+        return _FakeHarnessLLMResponse(self._text)
+
+
+def _patch_understand(stack: ExitStack, payload: dict[str, object] | None) -> None:
+    """Inject a deterministic understand-layer judgement so the LLM understand
+    path is exercised in CI without a live model."""
+    if payload is None:
+        return
+    stack.enter_context(patch.object(settings, "agent_understand_llm_enabled", True))
+    stack.enter_context(
+        patch(
+            "app.services.agents.understand.get_model_gateway",
+            lambda: _FakeHarnessLLMGateway(payload),
+        )
+    )
+
+
+def _patch_synthesize(stack: ExitStack, text: str | None) -> None:
+    """Inject a deterministic synthesize-layer reply (free text)."""
+    if text is None:
+        return
+    stack.enter_context(patch.object(settings, "agent_synthesize_llm_enabled", True))
+    stack.enter_context(
+        patch(
+            "app.services.agents.synthesize.get_model_gateway",
+            lambda: _FakeHarnessTextGateway(text),
+        )
+    )
+
+
+def _resolve_session_id(prompt_selector: str | None):
+    if prompt_selector:
+        return uuid5(_HARNESS_PROMPT_NAMESPACE, prompt_selector)
+    return None
+
+
+def _patch_prompt_registry(
+    stack: ExitStack,
+    prompt_publish_state: dict[str, dict[str, object]],
+) -> None:
+    if not prompt_publish_state:
+        return
+
+    previous_registry = get_prompt_registry()
+    temp_dir = Path(stack.enter_context(TemporaryDirectory()))
+    state_file = temp_dir / "states.json"
+    registry = PromptRegistry(
+        template_dir=previous_registry.template_dir,
+        state_file=state_file,
+    )
+    current_state = previous_registry._load_state_data()  # noqa: SLF001
+    for name, payload in prompt_publish_state.items():
+        current_state[name] = dict(payload)
+    registry._save_state_data(current_state)  # noqa: SLF001
+    set_prompt_registry(registry)
+    stack.callback(lambda: set_prompt_registry(previous_registry))

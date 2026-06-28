@@ -8,6 +8,7 @@ EVIDENCE_MIN_CONFIDENCE = 0.5
 HIGH_CONFIDENCE_THRESHOLD = 0.8
 RETRIEVAL_CONFLICT_DELTA_THRESHOLD = 0.05
 RETRIEVAL_CONFLICT_CONFIDENCE_PENALTY = 0.1
+ANSWER_ALIGNMENT_SIMILARITY_THRESHOLD = 0.6
 DEFAULT_TOOL_TIMEOUT_MS = 3000
 DEFAULT_TOOL_MAX_RETRIES = 1
 
@@ -44,7 +45,17 @@ INTENT_RULES: list[dict[str, Any]] = [
     {
         "intent": "sop",
         "category": "sop",
-        "keywords": ("售后", "流程", "申请", "客服", "人工", "物流"),
+        "keywords": (
+            "售后",
+            "流程",
+            "联系客服",
+            "人工客服",
+            "售后入口",
+            "寄回",
+            "打包",
+            "材料",
+            "凭证",
+        ),
     },
 ]
 
@@ -90,13 +101,85 @@ SCENARIO_RULES: list[dict[str, Any]] = [
     },
     {
         "scenario": "after_sales_apply",
-        "keywords": ("售后", "申请售后", "退货申请", "换货申请"),
+        "keywords": (
+            "我要退货",
+            "我要换货",
+            "我要维修",
+            "帮我申请售后",
+            "帮我退货",
+            "帮我换货",
+            "帮我维修",
+            "退货申请",
+            "换货申请",
+            "维修申请",
+        ),
         "confidence": 0.82,
+    },
+    {
+        "scenario": "after_sales_progress",
+        "keywords": (
+            "售后单号",
+            "售后进度",
+            "售后到哪一步了",
+            "处理到哪一步了",
+            "维修进度",
+            "换货进度",
+        ),
+        "confidence": 0.84,
     },
 ]
 
 DEFAULT_INTENT_CONFIDENCE = 0.85
 DEFAULT_UNKNOWN_CONFIDENCE = 0.35
+
+ROUTER_POLICY: dict[str, Any] = {
+    "after_sales": {
+        "domain": "after_sales",
+        "llm_primary": True,
+        "allowed_intents": ["policy", "sop", "unknown"],
+        "allowed_scenarios": [
+            "after_sales_apply",
+            "after_sales_progress",
+            "complaint_escalation",
+            "sop_qa",
+            "policy_qa",
+            "unknown_qa",
+        ],
+        "default_category_hint": "after_sales",
+        "fallback_scenario": "unknown_qa",
+        "fallback_intent": "unknown",
+        "clarify_confidence_threshold": 0.65,
+        "high_risk_scenarios": ["complaint_escalation"],
+        "high_risk_min_confidence": 0.75,
+        "recovery_actions": {
+            "parse_error": "retry_compact_prompt",
+            "provider_error": "retry_compact_prompt",
+            "invalid_output": "retry_compact_prompt",
+            "low_confidence": "clarify_ready",
+        },
+    },
+    "transaction": {
+        "domain": "transaction",
+        "llm_primary": False,
+        "allowed_intents": ["transaction", "unknown"],
+        "allowed_scenarios": [
+            "order_tracking",
+            "account_order_list_lookup",
+            "refund_progress",
+        ],
+        "default_category_hint": "transaction",
+        "fallback_scenario": "order_tracking",
+        "fallback_intent": "transaction",
+        "clarify_confidence_threshold": 0.0,
+        "high_risk_scenarios": [],
+        "high_risk_min_confidence": 0.0,
+        "recovery_actions": {
+            "parse_error": "fallback_rule",
+            "provider_error": "fallback_rule",
+            "invalid_output": "fallback_rule",
+        },
+    },
+}
 
 SCENARIO_POLICIES: dict[str, dict[str, Any]] = {
     "complaint_escalation": {
@@ -173,9 +256,28 @@ SCENARIO_POLICIES: dict[str, dict[str, Any]] = {
         },
     },
     "after_sales_apply": {
-        "required_all_slots": ("order_id", "after_sales_type"),
-        "clarify_missing_slots": ["order_id", "after_sales_type"],
-        "clarify_reason": "售后申请场景需要先确认订单和售后类型。",
+        "required_all_slots": ("order_id", "after_sales_type", "issue_description"),
+        "clarify_missing_slots": ["order_id", "after_sales_type", "issue_description"],
+        "clarify_reason": "售后申请场景需要先确认订单、售后类型和问题描述。",
+    },
+    "after_sales_progress": {
+        "required_any_slots": ("after_sales_case_id", "order_id"),
+        "clarify_missing_slots": ["after_sales_case_id"],
+        "clarify_reason": "售后进度查询需要售后单号或订单号。",
+        "tool_enabled": True,
+        "tool_reason": "售后进度属于实时查询场景，应优先调用售后进度工具。",
+        "tool_outcomes": {
+            "success": {
+                "next_action": "reply",
+                "response_mode": "direct_response",
+                "reason": "已拿到售后进度，可直接回复用户。",
+            },
+            "failed": {
+                "next_action": "handoff",
+                "response_mode": "direct_response",
+                "reason": "售后进度工具调用失败，建议转人工确认。",
+            },
+        },
     },
 }
 

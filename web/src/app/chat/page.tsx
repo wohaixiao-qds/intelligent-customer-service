@@ -8,7 +8,7 @@ export default function ChatPage() {
   return (
     <main className="app-shell flex h-screen max-h-screen flex-col overflow-hidden">
       <WorkspaceNav />
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden px-4 py-4 sm:px-6 lg:px-8">
+      <div className="flex min-h-0 w-full flex-1 overflow-hidden px-3 py-3 lg:px-4 lg:py-4">
         <Suspense>
           <ChatWorkspace />
         </Suspense>

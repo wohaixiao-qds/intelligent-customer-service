@@ -43,10 +43,33 @@ def _judge_expectations(
     if expectations.scenario and result.scenario != expectations.scenario:
         failures.append(f"expected scenario={expectations.scenario}, got {result.scenario}")
 
+    extra_metadata = dict(result.state_snapshot.get("extra_metadata") or {})
+    actual_route_status = str(extra_metadata.get("route_status") or "")
+    if expectations.route_status and actual_route_status != expectations.route_status:
+        failures.append(
+            f"expected route_status={expectations.route_status}, got {actual_route_status}"
+        )
+
+    actual_route_conflict_reason = str(extra_metadata.get("route_conflict_reason") or "")
+    if (
+        expectations.route_conflict_contains
+        and expectations.route_conflict_contains not in actual_route_conflict_reason
+    ):
+        failures.append(
+            "expected route_conflict_reason to contain "
+            f"{expectations.route_conflict_contains!r}, got {actual_route_conflict_reason!r}"
+        )
+
     actual_tool_names = [str(item.get("tool_name")) for item in result.tool_calls]
     if expectations.tool_names != actual_tool_names:
         failures.append(
             f"expected tool_names={expectations.tool_names}, got {actual_tool_names}"
+        )
+
+    actual_recovery_path = list(extra_metadata.get("recovery_path") or [])
+    if expectations.recovery_path and expectations.recovery_path != actual_recovery_path:
+        failures.append(
+            f"expected recovery_path={expectations.recovery_path}, got {actual_recovery_path}"
         )
 
     citation_titles = [citation.title for citation in result.response.citations]
@@ -66,5 +89,12 @@ def _judge_expectations(
         failures.append(
             f"expected risk_level={expectations.risk_level}, got {result.risk_level}"
         )
+
+    actual_prompt_versions = dict(result.prompt_versions or {})
+    for name, version in expectations.prompt_versions.items():
+        if actual_prompt_versions.get(name) != version:
+            failures.append(
+                f"expected prompt_versions[{name}]={version}, got {actual_prompt_versions.get(name)}"
+            )
 
     return failures

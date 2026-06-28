@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -42,7 +43,11 @@ from app.schemas.trace import (
     TraceRetrievalHit,
     TraceToolCallItem,
 )
-from app.services.agent_workflow import WorkflowRunResult, run_chat_workflow
+from app.services.agent_workflow import (
+    WorkflowRunResult,
+    run_chat_workflow,
+    stream_chat_workflow,
+)
 from app.services.confidence import classify_confidence
 from app.services.memory.state_store import (
     load_conversation_state,
@@ -125,6 +130,104 @@ def execute_chat(db: Session, tenant_id: UUID, payload: ChatRequest) -> ChatResp
         }
     )
     return response
+
+
+def stream_chat(db: Session, tenant_id: UUID, payload: ChatRequest):
+    """Yield SSE-formatted events (``data: {json}\\n\\n``) for one chat turn.
+
+    Same persistence semantics as execute_chat: user message persisted up front,
+    result + state persisted on completion. Streams node progress + the final
+    answer token-by-token (real LLM streaming when synthesize is on).
+    """
+    session = _get_or_create_session(db, tenant_id, payload)
+    runtime_context = _resolve_runtime_context(db, tenant_id, session.id, payload)
+    request = payload.model_copy(
+        update={
+            "session_id": session.id,
+            "context": ChatContext(recent_messages=runtime_context),
+        }
+    )
+    persisted_state = load_conversation_state(db, tenant_id, session.id)
+    user_order = _next_message_order(db, session.id)
+    db.add(
+        MessageRecord(
+            session_id=session.id,
+            role="user",
+            content=request.message,
+            message_order=user_order,
+        )
+    )
+    db.commit()
+
+    def _sse(event: dict[str, object]) -> str:
+        return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+    workflow_result: WorkflowRunResult | None = None
+    try:
+        for event in stream_chat_workflow(
+            db, tenant_id, request, persisted_state=persisted_state
+        ):
+            if event["type"] == "done":
+                workflow_result = event["result"]  # type: ignore[assignment]
+                continue
+            yield _sse(event)
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        failure = _persist_runtime_failure(
+            db,
+            tenant_id,
+            session,
+            request,
+            user_order + 1,
+            error=exc,
+            persisted_state=persisted_state,
+        )
+        yield _sse(
+            {
+                "type": "error",
+                "message": "runtime failure",
+                "action": failure.action,
+            }
+        )
+        return
+
+    if workflow_result is None:
+        yield _sse({"type": "error", "message": "no result produced"})
+        return
+
+    try:
+        handoff_ticket = _persist_workflow_result(
+            db,
+            tenant_id,
+            session,
+            request,
+            workflow_result,
+            user_order + 1,
+        )
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        failure = _persist_runtime_failure(
+            db,
+            tenant_id,
+            session,
+            request,
+            user_order + 1,
+            error=exc,
+            persisted_state=workflow_result.state_snapshot,
+        )
+        yield _sse(
+            {
+                "type": "error",
+                "message": "persist failure",
+                "action": failure.action,
+            }
+        )
+        return
+
+    response = workflow_result.response.model_copy(
+        update={"session_id": session.id, "handoff_ticket": handoff_ticket}
+    )
+    yield _sse({"type": "done", "data": response.model_dump(mode="json")})
 
 
 def get_session_detail(
@@ -546,6 +649,11 @@ def _persist_workflow_result(
             "intent": result.intent,
             "scenario": result.scenario,
             "decision_reason": result.decision_reason,
+            "route_source": result.state_snapshot.get("extra_metadata", {}).get("route_source"),
+            "route_stage": result.state_snapshot.get("extra_metadata", {}).get("route_stage"),
+            "recovery_reason": result.state_snapshot.get("extra_metadata", {}).get("recovery_reason"),
+            "router_policy": dict(result.state_snapshot.get("extra_metadata", {}).get("router_policy") or {}),
+            "recovery_path": list(result.state_snapshot.get("extra_metadata", {}).get("recovery_path") or []),
             "evidence_status": result.evidence_status,
             "confidence_level": result.confidence_level,
             "tool_status": result.tool_status,

@@ -29,6 +29,7 @@ def test_build_context_merges_persisted_state_and_extracts_slots() -> None:
     assert state["resolved_facts"]["order_id"] == "A123456"
     assert state["slots"]["order_id"]["value"] == "A123456"
     assert state["missing_slots"] == []
+    assert state["task_card"]["known_facts"]["order_id"] == "A123456"
 
 
 def test_build_context_keeps_clarifying_stage_when_slots_missing() -> None:
@@ -78,6 +79,21 @@ def test_build_context_extracts_refund_and_after_sales_slots() -> None:
     assert state["slots"]["after_sales_type"]["value"] == "换货"
 
 
+def test_build_context_extracts_after_sales_issue_description() -> None:
+    request = ChatRequest(message="订单号 A123456 我要申请换货，屏幕碎了而且有明显划痕")
+
+    state = build_context(
+        {
+            "request": request,
+            "persisted_state": {},
+        }
+    )
+
+    assert state["resolved_facts"]["order_id"] == "A123456"
+    assert state["resolved_facts"]["after_sales_type"] == "换货"
+    assert state["resolved_facts"]["issue_description"] == "屏幕碎了而且有明显划痕"
+
+
 def test_build_context_does_not_treat_refund_id_as_order_id() -> None:
     request = ChatRequest(message="退款单号 R20260625001 到哪一步了")
 
@@ -89,6 +105,20 @@ def test_build_context_does_not_treat_refund_id_as_order_id() -> None:
     )
 
     assert state["resolved_facts"]["refund_id"] == "R20260625001"
+    assert "order_id" not in state["resolved_facts"]
+
+
+def test_build_context_extracts_after_sales_case_id_without_treating_it_as_order_id() -> None:
+    request = ChatRequest(message="售后单号 AS20260626001 到哪一步了")
+
+    state = build_context(
+        {
+            "request": request,
+            "persisted_state": {},
+        }
+    )
+
+    assert state["resolved_facts"]["after_sales_case_id"] == "AS20260626001"
     assert "order_id" not in state["resolved_facts"]
 
 

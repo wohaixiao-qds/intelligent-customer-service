@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-06-27T15:13:26.668626+00:00",
+  "summary": {
+    "total_cases": 11,
+    "passed": 11,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "total_llm_calls": 2,
+    "total_tokens": 1787
+  },
+  "cases": [
+    {
+      "name": "complaint_handoff",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 6008,
+      "total_llm_calls": 2,
+      "total_tokens": 1787,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "handoff",
+          "intent": "policy",
+          "answer_chars": 74,
+          "latency_ms": 6008,
+          "llm_call_count": 2,
+          "total_tokens": 1787,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "order_tracking_missing_slot",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "clarify",
+          "intent": "transaction",
+          "answer_chars": 59,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "order_tracking_success",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "reply",
+          "intent": "transaction",
+          "answer_chars": 92,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "policy_grounded_answer",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "reply",
+          "intent": "campaign",
+          "answer_chars": 125,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "understand_bare_entity_clarify",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "clarify",
+          "intent": "unknown",
+          "answer_chars": 16,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "understand_boundary_shortcut",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "reply",
+          "intent": "unknown",
+          "answer_chars": 59,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "understand_identity_shortcut",
+      "kind": "scenario",
+      "passed": true,
+      "turn_count": 1,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "reply",
+          "intent": "unknown",
+          "answer_chars": 53,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "after_sales_apply_clarify_then_complete",
+      "kind": "replay",
+      "passed": true,
+      "turn_count": 2,
+      "total_latency_ms": 1,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "clarify",
+          "intent": "sop",
+          "answer_chars": 76,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        },
+        {
+          "turn_index": 1,
+          "action": "reply",
+          "intent": "sop",
+          "answer_chars": 132,
+          "latency_ms": 1,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "after_sales_multi_intent_then_prioritize_apply",
+      "kind": "replay",
+      "passed": true,
+      "turn_count": 3,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "handoff",
+          "intent": "sop",
+          "answer_chars": 74,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        },
+        {
+          "turn_index": 1,
+          "action": "clarify",
+          "intent": "sop",
+          "answer_chars": 76,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        },
+        {
+          "turn_index": 2,
+          "action": "reply",
+          "intent": "sop",
+          "answer_chars": 132,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "order_tracking_clarify_then_success",
+      "kind": "replay",
+      "passed": true,
+      "turn_count": 2,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "clarify",
+          "intent": "transaction",
+          "answer_chars": 59,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        },
+        {
+          "turn_index": 1,
+          "action": "reply",
+          "intent": "transaction",
+          "answer_chars": 92,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "understand_clarify_then_execute",
+      "kind": "replay",
+      "passed": true,
+      "turn_count": 2,
+      "total_latency_ms": 0,
+      "total_llm_calls": 0,
+      "total_tokens": 0,
+      "turns": [
+        {
+          "turn_index": 0,
+          "action": "clarify",
+          "intent": "unknown",
+          "answer_chars": 24,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        },
+        {
+          "turn_index": 1,
+          "action": "reply",
+          "intent": "transaction",
+          "answer_chars": 92,
+          "latency_ms": 0,
+          "llm_call_count": 0,
+          "total_tokens": 0,
+          "failures": []
+        }
+      ]
+    }
+  ]
+}

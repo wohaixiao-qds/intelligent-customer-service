@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import require_roles
@@ -14,6 +15,7 @@ from app.services.chat_service import (
     get_session_detail,
     get_session_state_detail,
     list_session_summaries,
+    stream_chat,
 )
 
 router = APIRouter()
@@ -55,6 +57,30 @@ def create_chat(
             details={"session_id": str(response.session_id) if response.session_id else None},
     )
     return {"code": "OK", "message": "success", "data": response.model_dump()}
+
+
+@router.post("/stream")
+def stream_create_chat(
+    payload: ChatRequest,
+    request: Request,
+    db: DbSession,
+    actor: Annotated[AuthenticatedActor, Depends(require_roles("agent", "supervisor", "admin"))],
+) -> StreamingResponse:
+    """Server-Sent Events stream for one chat turn.
+
+    Emits ``data: {json}\\n\\n`` blocks: node progress, answer_start,
+    answer_delta (real LLM tokens), and a final done/error with the persisted
+    response payload.
+    """
+    request_payload = payload.model_copy(update={"user_id": payload.user_id or str(actor.user_id)})
+    return StreamingResponse(
+        stream_chat(db, actor.tenant_id, request_payload),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",  # disable proxy buffering (nginx)
+        },
+    )
 
 
 @router.get("")

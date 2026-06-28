@@ -45,6 +45,13 @@ describe("TraceWorkspace", () => {
         has_conflict: true,
         filters: {
           mode: "hybrid",
+          domain_candidates: ["refund", "campaign"],
+          knowledge_types: ["policy"],
+          journey_stage: "refund",
+          metadata_filters: {
+            subdomain: "coupon_refund_allocation",
+            risk_level: "low",
+          },
         },
         recall_summary: {
           keyword_hit_count: 2,
@@ -103,6 +110,12 @@ describe("TraceWorkspace", () => {
     expect(screen.getByText("退款单查询")).toBeInTheDocument();
     expect(screen.getByText("0.030")).toBeInTheDocument();
     expect(screen.getByText("冲突候选")).toBeInTheDocument();
+    expect(screen.getByText("退款 / refund · 活动 / campaign")).toBeInTheDocument();
+    expect(screen.getByText("规则 / policy")).toBeInTheDocument();
+    expect(screen.getByText("退款 / refund")).toBeInTheDocument();
+    expect(screen.getByText("2 条约束")).toBeInTheDocument();
+    expect(screen.getByText("域: 退款 / refund")).toBeInTheDocument();
+    expect(screen.getByText("类型: 规则 / policy")).toBeInTheDocument();
     expect(apiGetMock).toHaveBeenCalledWith("/api/traces/session-trace-1");
   });
 

@@ -17,7 +17,11 @@ def test_history_replay_harness_cases() -> None:
 
 
 def test_history_replay_carries_state_across_turns() -> None:
-    replay = load_history_replays()[0]
+    replay = next(
+        item
+        for item in load_history_replays()
+        if item.name == "order_tracking_clarify_then_success"
+    )
 
     run = run_history_replay(replay)
 

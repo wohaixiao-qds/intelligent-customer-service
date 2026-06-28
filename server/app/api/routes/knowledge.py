@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import require_roles
@@ -15,9 +15,10 @@ from app.services.audit_service import record_audit_log
 from app.services.auth_service import AuthenticatedActor
 from app.services.knowledge_service import (
     create_document,
+    delete_document,
     disable_document,
     get_document_detail,
-    list_documents,
+    paginate_documents,
     publish_document,
     update_document,
 )
@@ -30,9 +31,22 @@ DbSession = Annotated[Session, Depends(get_db)]
 def get_knowledge_list(
     db: DbSession,
     actor: Annotated[AuthenticatedActor, Depends(require_roles("agent", "supervisor", "admin"))],
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
+    category: Annotated[str | None, Query()] = None,
+    status: Annotated[str | None, Query()] = None,
+    q: Annotated[str | None, Query()] = None,
 ) -> dict[str, object]:
-    items = list_documents(db, actor.tenant_id)
-    return {"code": "OK", "message": "success", "data": {"items": items}}
+    data = paginate_documents(
+        db,
+        actor.tenant_id,
+        page=page,
+        page_size=page_size,
+        category=category,
+        status=status,
+        q=q,
+    )
+    return {"code": "OK", "message": "success", "data": data}
 
 
 @router.get("/{document_id}")
@@ -127,6 +141,27 @@ def disable_knowledge(
         actor=actor,
         request=request,
         action="knowledge.disable",
+        resource_type="knowledge_document",
+        resource_id=str(document_id),
+    )
+    return {"code": "OK", "message": "success", "data": document}
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_200_OK)
+def delete_knowledge(
+    document_id: UUID,
+    request: Request,
+    db: DbSession,
+    actor: Annotated[AuthenticatedActor, Depends(require_roles("supervisor", "admin"))],
+) -> dict[str, object]:
+    document = delete_document(db, actor.tenant_id, document_id)
+    if document is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge not found")
+    record_audit_log(
+        db,
+        actor=actor,
+        request=request,
+        action="knowledge.delete",
         resource_type="knowledge_document",
         resource_id=str(document_id),
     )

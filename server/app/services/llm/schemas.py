@@ -20,6 +20,8 @@ class LLMRequest:
     provider: str | None = None
     model: str | None = None
     temperature: float = 0.0
+    top_p: float | None = None
+    repetition_penalty: float | None = None
     max_output_tokens: int | None = None
     response_format: LLMResponseFormat = "text"
     metadata: dict[str, Any] = field(default_factory=dict)

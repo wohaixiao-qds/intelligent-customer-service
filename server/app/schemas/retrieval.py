@@ -14,6 +14,10 @@ class RetrievalQueryRequest(BaseModel):
     mode: RetrievalMode = "hybrid"
     top_k: int = Field(default=5, ge=1, le=10)
     category: str | None = None
+    knowledge_types: list[str] = Field(default_factory=list)
+    domain_candidates: list[str] = Field(default_factory=list)
+    journey_stage: str | None = None
+    metadata_filters: dict[str, Any] = Field(default_factory=dict)
     effective_at: datetime | None = None
 
 

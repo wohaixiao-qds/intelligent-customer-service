@@ -1,0 +1,1 @@
+{current_task_summary}。{next_step_hint}

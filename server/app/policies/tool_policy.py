@@ -27,6 +27,14 @@ TOOL_PLAN_POLICIES: dict[str, dict[str, Any]] = {
         "max_retries": 1,
         "fallback_action": "handoff",
     },
+    "after_sales_progress": {
+        "tool_name": "query_after_sales_case",
+        "argument_fields": ("after_sales_case_id", "order_id"),
+        "reason": "查询售后处理进度",
+        "timeout_ms": 3000,
+        "max_retries": 1,
+        "fallback_action": "handoff",
+    },
 }
 
 

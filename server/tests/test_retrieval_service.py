@@ -43,6 +43,7 @@ def _add_published_chunk(
     priority: int = 50,
     effective_from: datetime | None = None,
     effective_to: datetime | None = None,
+    extra_metadata: dict[str, object] | None = None,
 ) -> tuple[KnowledgeDocument, KnowledgeVersion, KnowledgeChunk]:
     document = KnowledgeDocument(
         tenant_id=tenant_id,
@@ -54,6 +55,7 @@ def _add_published_chunk(
         priority=priority,
         effective_from=effective_from,
         effective_to=effective_to,
+        extra_metadata=extra_metadata or {},
     )
     db.add(document)
     db.flush()
@@ -237,6 +239,7 @@ def test_search_knowledge_with_trace_hybrid_merges_keyword_and_vector_hits(monke
     assert result.trace.recall_summary["vector_hit_count"] == 2
     assert result.trace.rerank_summary["weights"]["priority"] == 0.1
     assert result.trace.rerank_summary["weights"]["effective_time"] == 0.1
+    assert result.trace.rerank_summary["weights"]["metadata"] == 0.1
     first_priority = result.trace.hit_details[0]["score_breakdown"]["priority_score"]
     second_priority = result.trace.hit_details[1]["score_breakdown"]["priority_score"]
     assert first_priority > second_priority
@@ -286,6 +289,60 @@ def test_search_knowledge_with_trace_keyword_rerank_uses_priority_and_effective_
     top_hit = result.trace.hit_details[0]
     assert top_hit["score_breakdown"]["priority_score"] > 0.8
     assert top_hit["score_breakdown"]["effective_time_score"] >= 0.9
+    assert top_hit["score_breakdown"]["metadata_weight"] == 0.1
+
+
+def test_search_knowledge_with_trace_metadata_boost_prefers_matching_domain_and_stage() -> None:
+    db = _make_test_session()
+    tenant = Tenant(name="Demo Metadata", slug="demo-metadata")
+    db.add(tenant)
+    db.commit()
+
+    _add_published_chunk(
+        db,
+        tenant_id=tenant.id,
+        title="售后保修规则",
+        category="policy",
+        content="耳机进水后保修需要结合保修范围和检测结论判断。",
+        keywords=["耳机", "进水", "保修"],
+        priority=50,
+        extra_metadata={
+            "domain": "after_sales",
+            "journey_stage": "after_sales",
+            "knowledge_type": "policy",
+        },
+    )
+    _add_published_chunk(
+        db,
+        tenant_id=tenant.id,
+        title="通用保修条款",
+        category="policy",
+        content="耳机进水后保修需要结合保修范围和检测结论判断。",
+        keywords=["耳机", "进水", "保修"],
+        priority=50,
+        extra_metadata={
+            "domain": "product",
+            "journey_stage": "pre_purchase",
+            "knowledge_type": "policy",
+        },
+    )
+
+    result = search_knowledge_with_trace(
+        db,
+        tenant.id,
+        RetrievalQueryRequest(
+            query="耳机进水了还能保修吗？",
+            mode="keyword",
+            knowledge_types=["policy"],
+            domain_candidates=["after_sales", "product"],
+            journey_stage="after_sales",
+        ),
+    )
+
+    assert result.hits
+    assert result.hits[0].title == "售后保修规则"
+    assert result.trace.filters["knowledge_types"] == ["policy"]
+    assert result.trace.filters["domain_candidates"] == ["after_sales", "product"]
 
 
 def test_search_knowledge_with_trace_marks_conflict_when_top_scores_are_close(monkeypatch) -> None:

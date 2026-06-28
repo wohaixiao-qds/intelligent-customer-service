@@ -1,0 +1,93 @@
+{
+  "name": "after_sales_multi_intent_then_prioritize_apply",
+  "source": "after_sales_eval",
+  "issue_type": "after_sales_multi_intent",
+  "initial_recent_messages": [],
+  "initial_persisted_state": {},
+  "turns": [
+    {
+      "message": "帮我申请售后，顺便我要投诉",
+      "llm_router_payload": [
+        {
+          "intent": "unknown",
+          "scenario": "unknown_qa",
+          "category_hint": "after_sales",
+          "confidence": 0.9,
+          "reason": "harness mock domain route"
+        },
+        {
+          "intent": "sop",
+          "scenario": "after_sales_apply",
+          "category_hint": "after_sales",
+          "confidence": 0.86,
+          "is_multi_intent": true,
+          "reason": "harness mock multi-intent after_sales_apply"
+        }
+      ],
+      "retrieval_hits": [],
+      "tool_results": [],
+      "expectations": {
+        "action": "handoff",
+        "scenario": "after_sales_apply",
+        "route_status": "ambiguous",
+        "route_conflict_contains": "多个并列诉求",
+        "recovery_path": ["llm_primary", "clarify_ready"],
+        "answer_contains": ["继续跟进处理"]
+      }
+    },
+    {
+      "message": "先处理售后申请",
+      "llm_router_payload": [
+        {
+          "intent": "unknown",
+          "scenario": "unknown_qa",
+          "category_hint": "after_sales",
+          "confidence": 0.9,
+          "reason": "harness mock domain route"
+        },
+        {
+          "intent": "sop",
+          "scenario": "after_sales_apply",
+          "category_hint": "after_sales",
+          "confidence": 0.9,
+          "reason": "harness mock prioritized after_sales_apply"
+        }
+      ],
+      "retrieval_hits": [],
+      "tool_results": [],
+      "expectations": {
+        "action": "clarify",
+        "scenario": "after_sales_apply",
+        "recovery_path": ["llm_primary"],
+        "answer_contains": ["订单号", "退货", "换货", "维修", "具体问题"]
+      }
+    },
+    {
+      "message": "订单 A123456，我要换货，屏幕碎了而且有明显划痕",
+      "llm_router_payload": [
+        {
+          "intent": "unknown",
+          "scenario": "unknown_qa",
+          "category_hint": "after_sales",
+          "confidence": 0.9,
+          "reason": "harness mock domain route"
+        },
+        {
+          "intent": "sop",
+          "scenario": "after_sales_apply",
+          "category_hint": "after_sales",
+          "confidence": 0.91,
+          "reason": "harness mock confident after_sales_apply"
+        }
+      ],
+      "retrieval_hits": [],
+      "tool_results": [],
+      "expectations": {
+        "action": "reply",
+        "scenario": "after_sales_apply",
+        "recovery_path": ["llm_primary"],
+        "answer_contains": ["A123456", "换货", "屏幕碎了而且有明显划痕", "还不能直接创建正式售后单"]
+      }
+    }
+  ]
+}

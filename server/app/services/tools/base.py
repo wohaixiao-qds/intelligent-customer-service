@@ -4,6 +4,7 @@ from collections.abc import Callable
 from time import perf_counter
 
 from app.services.tools.account_order_query import query_account_orders
+from app.services.tools.after_sales_query import query_after_sales_case
 from app.services.tools.logistics_query import query_logistics
 from app.services.tools.order_query import query_order
 from app.services.tools.refund_query import query_refund
@@ -13,6 +14,7 @@ ToolHandler = Callable[[dict[str, object]], dict[str, object]]
 
 _TOOL_REGISTRY: dict[str, ToolHandler] = {
     "query_account_orders": query_account_orders,
+    "query_after_sales_case": query_after_sales_case,
     "query_order": query_order,
     "query_logistics": query_logistics,
     "query_refund": query_refund,
@@ -50,6 +52,7 @@ def _execute_single_tool_call(
     arguments = dict(tool_call.get("arguments") or {})
     timeout_ms = int(tool_call.get("timeout_ms") or default_timeout_ms)
     max_retries = int(tool_call.get("max_retries") or default_max_retries)
+    fallback_action = str(tool_call.get("fallback_action") or "").strip() or None
     handler = _TOOL_REGISTRY.get(tool_name)
 
     if handler is None:
@@ -62,6 +65,7 @@ def _execute_single_tool_call(
             "attempt_count": 1,
             "duration_ms": 0,
             "timeout_ms": timeout_ms,
+            "fallback_action": fallback_action,
         }
 
     attempts = 0
@@ -83,6 +87,7 @@ def _execute_single_tool_call(
                 "attempt_count": attempts,
                 "duration_ms": duration_ms,
                 "timeout_ms": timeout_ms,
+                "fallback_action": fallback_action,
             }
 
         duration_ms = int((perf_counter() - started_at) * 1000)
@@ -98,6 +103,7 @@ def _execute_single_tool_call(
                 "attempt_count": attempts,
                 "duration_ms": duration_ms,
                 "timeout_ms": timeout_ms,
+                "fallback_action": fallback_action,
             }
 
         normalized = {
@@ -106,6 +112,7 @@ def _execute_single_tool_call(
             "attempt_count": attempts,
             "duration_ms": duration_ms,
             "timeout_ms": timeout_ms,
+            "fallback_action": fallback_action,
         }
         if result.get("status") != "failed" or attempts > max_retries:
             return normalized
@@ -119,4 +126,5 @@ def _execute_single_tool_call(
         "attempt_count": attempts,
         "duration_ms": 0,
         "timeout_ms": timeout_ms,
+        "fallback_action": fallback_action,
     }

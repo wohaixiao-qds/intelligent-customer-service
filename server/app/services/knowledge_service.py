@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.knowledge import KnowledgeChunk, KnowledgeDocument, KnowledgeVersion
@@ -44,6 +44,61 @@ def list_documents(db: Session, tenant_id: UUID) -> list[KnowledgeDocumentListIt
     return [KnowledgeDocumentListItem.model_validate(document) for document in documents]
 
 
+def paginate_documents(
+    db: Session,
+    tenant_id: UUID,
+    *,
+    page: int = 1,
+    page_size: int = 10,
+    category: str | None = None,
+    status: str | None = None,
+    q: str | None = None,
+) -> dict[str, object]:
+    page = max(1, page)
+    page_size = max(1, min(page_size, 100))
+
+    where_clauses = [KnowledgeDocument.tenant_id == tenant_id]
+    if category:
+        where_clauses.append(KnowledgeDocument.category == category)
+    if status:
+        where_clauses.append(KnowledgeDocument.status == status)
+    if q:
+        where_clauses.append(KnowledgeDocument.title.ilike(f"%{q.strip()}%"))
+
+    base = select(KnowledgeDocument).where(*where_clauses)
+    total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
+
+    documents = db.scalars(
+        base.order_by(KnowledgeDocument.updated_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    items = [KnowledgeDocumentListItem.model_validate(document) for document in documents]
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
+
+
+def delete_document(db: Session, tenant_id: UUID, document_id: UUID) -> dict[str, object] | None:
+    document = db.scalars(
+        select(KnowledgeDocument).where(
+            KnowledgeDocument.id == document_id,
+            KnowledgeDocument.tenant_id == tenant_id,
+        )
+    ).first()
+    if document is None:
+        return None
+
+    db.execute(delete(KnowledgeChunk).where(KnowledgeChunk.document_id == document.id))
+    db.delete(document)
+    db.commit()
+    return {"id": document_id, "status": "deleted"}
+
+
 def get_document_detail(
     db: Session,
     tenant_id: UUID,
@@ -75,6 +130,7 @@ def create_document(db: Session, tenant_id: UUID, payload: KnowledgeCreate) -> d
         effective_from=payload.effective_from,
         effective_to=payload.effective_to,
         owner=payload.owner,
+        extra_metadata=payload.extra_metadata,
         status="draft",
     )
     version = KnowledgeVersion(
@@ -130,6 +186,8 @@ def update_document(
         document.effective_to = payload.effective_to
     if payload.owner is not None:
         document.owner = payload.owner
+    if payload.extra_metadata is not None:
+        document.extra_metadata = payload.extra_metadata
 
     if payload.content:
         existing_labels = [version.version for version in document.versions]

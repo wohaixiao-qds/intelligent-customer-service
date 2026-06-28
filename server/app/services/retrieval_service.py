@@ -34,6 +34,7 @@ class _ScoredChunk:
     source_type: SourceType
     priority: int = 50
     effective_score: float = 0.7
+    metadata_score: float = 0.0
     score_breakdown: dict[str, float | int] = field(default_factory=dict)
     match_reason: list[str] = field(default_factory=list)
 
@@ -84,10 +85,11 @@ def search_knowledge_with_trace(
                     else "keyword_business_rerank"
                 ),
                 "weights": {
-                    "lexical": 0.8,
+                    "lexical": 0.7,
                     "semantic": 0.0,
                     "priority": 0.1,
                     "effective_time": 0.1,
+                    "metadata": 0.1,
                 },
                 "selected_hit_count": len(hits),
                 "has_conflict": has_conflict,
@@ -121,9 +123,10 @@ def search_knowledge_with_trace(
                 "strategy": "vector_business_rerank",
                 "weights": {
                     "lexical": 0.0,
-                    "semantic": 0.8,
+                    "semantic": 0.7,
                     "priority": 0.1,
                     "effective_time": 0.1,
+                    "metadata": 0.1,
                 },
                 "selected_hit_count": len(hits),
                 "has_conflict": has_conflict,
@@ -158,7 +161,13 @@ def search_knowledge_with_trace(
         },
         rerank_summary={
             "strategy": "weighted_hybrid",
-            "weights": {"lexical": 0.4, "semantic": 0.4, "priority": 0.1, "effective_time": 0.1},
+            "weights": {
+                "lexical": 0.35,
+                "semantic": 0.35,
+                "priority": 0.1,
+                "effective_time": 0.1,
+                "metadata": 0.1,
+            },
             "selected_hit_count": len(hits),
             "has_conflict": has_conflict,
             "top_score_delta": _top_score_delta(hybrid_hits),
@@ -248,6 +257,9 @@ def _keyword_search_fallback(
             match_reason.append(f"知识关键词命中数: {keyword_overlap}")
         if exact_bonus:
             match_reason.append("原始问题全文命中")
+        metadata_score, metadata_reason = _metadata_match_score(document, payload)
+        if metadata_reason:
+            match_reason.extend(metadata_reason)
         scored.append(
             _ScoredChunk(
                 chunk_id=chunk.id,
@@ -262,11 +274,13 @@ def _keyword_search_fallback(
                 source_type="keyword",
                 priority=document.priority,
                 effective_score=_effective_time_score(document, payload),
+                metadata_score=metadata_score,
                 score_breakdown={
                     "lexical_raw": round(score, 6),
                     "matched_term_count": len(matched_terms),
                     "keyword_overlap_count": keyword_overlap,
                     "exact_match_bonus": exact_bonus,
+                    "metadata_match_score": round(metadata_score, 6),
                 },
                 match_reason=match_reason,
             )
@@ -327,6 +341,9 @@ def _keyword_search_postgres(
             match_reason.append("原始问题全文命中")
         if fts_rank_value > 0:
             match_reason.append(f"PostgreSQL FTS命中: {round(fts_rank_value, 3)}")
+        metadata_score, metadata_reason = _metadata_match_score(document, payload)
+        if metadata_reason:
+            match_reason.extend(metadata_reason)
 
         scored.append(
             _ScoredChunk(
@@ -342,12 +359,14 @@ def _keyword_search_postgres(
                 source_type="keyword",
                 priority=document.priority,
                 effective_score=_effective_time_score(document, payload),
+                metadata_score=metadata_score,
                 score_breakdown={
                     "lexical_raw": round(lexical_score, 6),
                     "fts_rank": round(fts_rank_value, 6),
                     "matched_term_count": len(matched_terms),
                     "keyword_overlap_count": keyword_overlap,
                     "exact_match_bonus": exact_bonus,
+                    "metadata_match_score": round(metadata_score, 6),
                 },
                 match_reason=match_reason,
             )
@@ -376,6 +395,7 @@ def _vector_search(
     scored: list[_ScoredChunk] = []
     for chunk, document, chunk_distance in rows:
         score = max(0.0, 1.0 - float(chunk_distance))
+        metadata_score, metadata_reason = _metadata_match_score(document, payload)
         scored.append(
             _ScoredChunk(
                 chunk_id=chunk.id,
@@ -390,11 +410,13 @@ def _vector_search(
                 source_type="vector",
                 priority=document.priority,
                 effective_score=_effective_time_score(document, payload),
+                metadata_score=metadata_score,
                 score_breakdown={
                     "semantic_score": round(score, 6),
                     "distance": round(float(chunk_distance), 6),
+                    "metadata_match_score": round(metadata_score, 6),
                 },
-                match_reason=["语义向量匹配"],
+                match_reason=["语义向量匹配", *metadata_reason],
             )
         )
 
@@ -427,11 +449,13 @@ def _hybrid_search(
 
         priority_score = _priority_score(base.priority)
         effective_score = base.effective_score
+        metadata_score = base.metadata_score
         score = (
-            keyword_scores.get(chunk_id, 0.0) * 0.4
-            + vector_scores.get(chunk_id, 0.0) * 0.4
+            keyword_scores.get(chunk_id, 0.0) * 0.35
+            + vector_scores.get(chunk_id, 0.0) * 0.35
             + priority_score * 0.1
             + effective_score * 0.1
+            + metadata_score * 0.1
         )
         match_reason = list(
             dict.fromkeys(
@@ -455,16 +479,19 @@ def _hybrid_search(
                 source_type="hybrid",
                 priority=base.priority,
                 effective_score=base.effective_score,
+                metadata_score=base.metadata_score,
                 score_breakdown={
                     "lexical_score": round(keyword_scores.get(chunk_id, 0.0), 6),
                     "semantic_score": round(vector_scores.get(chunk_id, 0.0), 6),
                     "priority_score": round(priority_score, 6),
                     "effective_time_score": round(effective_score, 6),
+                    "metadata_score": round(metadata_score, 6),
                     "final_score": round(score, 6),
-                    "lexical_weight": 0.4,
-                    "semantic_weight": 0.4,
+                    "lexical_weight": 0.35,
+                    "semantic_weight": 0.35,
                     "priority_weight": 0.1,
                     "effective_time_weight": 0.1,
+                    "metadata_weight": 0.1,
                 },
                 match_reason=match_reason or ["混合召回融合"],
             )
@@ -530,13 +557,15 @@ def _rerank_single_route(items: list[_ScoredChunk], *, route: SourceType) -> lis
     for item in items:
         priority_score = _priority_score(item.priority)
         effective_score = item.effective_score
+        metadata_score = item.metadata_score
         lexical_component = base_scores.get(item.chunk_id, 0.0) if route == "keyword" else 0.0
         semantic_component = base_scores.get(item.chunk_id, 0.0) if route == "vector" else 0.0
         final_score = (
-            lexical_component * (0.8 if route == "keyword" else 0.0)
-            + semantic_component * (0.8 if route == "vector" else 0.0)
+            lexical_component * (0.7 if route == "keyword" else 0.0)
+            + semantic_component * (0.7 if route == "vector" else 0.0)
             + priority_score * 0.1
             + effective_score * 0.1
+            + metadata_score * 0.1
         )
         reranked.append(
             _ScoredChunk(
@@ -552,17 +581,20 @@ def _rerank_single_route(items: list[_ScoredChunk], *, route: SourceType) -> lis
                 source_type=item.source_type,
                 priority=item.priority,
                 effective_score=item.effective_score,
+                metadata_score=item.metadata_score,
                 score_breakdown={
                     **item.score_breakdown,
                     "lexical_score": round(lexical_component, 6),
                     "semantic_score": round(semantic_component, 6),
                     "priority_score": round(priority_score, 6),
                     "effective_time_score": round(effective_score, 6),
+                    "metadata_score": round(metadata_score, 6),
                     "final_score": round(final_score, 6),
-                    "lexical_weight": 0.8 if route == "keyword" else 0.0,
-                    "semantic_weight": 0.8 if route == "vector" else 0.0,
+                    "lexical_weight": 0.7 if route == "keyword" else 0.0,
+                    "semantic_weight": 0.7 if route == "vector" else 0.0,
                     "priority_weight": 0.1,
                     "effective_time_weight": 0.1,
+                    "metadata_weight": 0.1,
                 },
                 match_reason=item.match_reason,
             )
@@ -596,6 +628,71 @@ def _effective_time_score(document: KnowledgeDocument, payload: RetrievalQueryRe
         return 0.85
 
     return 0.7
+
+
+def _metadata_match_score(
+    document: KnowledgeDocument,
+    payload: RetrievalQueryRequest,
+) -> tuple[float, list[str]]:
+    metadata = dict(document.extra_metadata or {})
+    score_parts: list[float] = []
+    reasons: list[str] = []
+
+    if payload.knowledge_types:
+        knowledge_type = str(
+            metadata.get("knowledge_type")
+            or _fallback_knowledge_type(document.category)
+        ).strip()
+        matched = knowledge_type in payload.knowledge_types
+        score_parts.append(1.0 if matched else 0.0)
+        if matched:
+            reasons.append(f"知识类型匹配: {knowledge_type}")
+
+    if payload.domain_candidates:
+        domain = str(metadata.get("domain") or "").strip()
+        matched = bool(domain) and domain in payload.domain_candidates
+        score_parts.append(1.0 if matched else 0.0)
+        if matched:
+            reasons.append(f"业务域匹配: {domain}")
+
+    if payload.journey_stage:
+        journey_stage = str(metadata.get("journey_stage") or "").strip()
+        matched = bool(journey_stage) and journey_stage == payload.journey_stage
+        score_parts.append(1.0 if matched else 0.0)
+        if matched:
+            reasons.append(f"阶段匹配: {journey_stage}")
+
+    for key, expected in payload.metadata_filters.items():
+        actual = metadata.get(key)
+        matched = _metadata_value_matches(actual, expected)
+        score_parts.append(1.0 if matched else 0.0)
+        if matched:
+            reasons.append(f"元数据匹配: {key}")
+
+    if not score_parts:
+        return 0.0, []
+
+    return round(sum(score_parts) / len(score_parts), 6), reasons
+
+
+def _metadata_value_matches(actual: object, expected: object) -> bool:
+    if isinstance(actual, list):
+        if isinstance(expected, list):
+            expected_values = {str(item) for item in expected}
+            actual_values = {str(item) for item in actual}
+            return bool(actual_values.intersection(expected_values))
+        return str(expected) in {str(item) for item in actual}
+
+    if isinstance(expected, list):
+        return str(actual) in {str(item) for item in expected}
+
+    return actual == expected
+
+
+def _fallback_knowledge_type(category: str) -> str:
+    if category == "product":
+        return "product_spec"
+    return category
 
 
 def _ensure_utc(value: datetime) -> datetime:
@@ -662,6 +759,10 @@ def _build_filter_summary(tenant_id: UUID, payload: RetrievalQueryRequest) -> di
         "status": "published",
         "effective_at": effective_at.isoformat(),
         "category": payload.category,
+        "knowledge_types": payload.knowledge_types,
+        "domain_candidates": payload.domain_candidates,
+        "journey_stage": payload.journey_stage,
+        "metadata_filters": payload.metadata_filters,
         "mode": payload.mode,
         "top_k": payload.top_k,
     }

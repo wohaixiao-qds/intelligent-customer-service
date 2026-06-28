@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 from typing import Literal
 from uuid import UUID
 
@@ -19,6 +20,7 @@ class KnowledgeCreate(BaseModel):
     effective_from: datetime | None = None
     effective_to: datetime | None = None
     owner: str | None = Field(default=None, max_length=64)
+    extra_metadata: dict[str, Any] = Field(default_factory=dict)
     content: str = Field(min_length=1)
 
 
@@ -32,6 +34,7 @@ class KnowledgeUpdate(BaseModel):
     effective_from: datetime | None = None
     effective_to: datetime | None = None
     owner: str | None = Field(default=None, max_length=64)
+    extra_metadata: dict[str, Any] | None = None
     content: str | None = None
     change_summary: str | None = None
 
@@ -61,6 +64,7 @@ class KnowledgeDocumentListItem(BaseModel):
     category: str
     status: str
     priority: int
+    extra_metadata: dict[str, Any]
     updated_at: datetime
 
 
@@ -78,6 +82,7 @@ class KnowledgeDocumentDetail(BaseModel):
     effective_from: datetime | None
     effective_to: datetime | None
     owner: str | None
+    extra_metadata: dict[str, Any]
     current_version_id: UUID | None
     versions: list[KnowledgeVersionRead]
     updated_at: datetime

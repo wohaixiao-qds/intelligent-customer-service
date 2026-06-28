@@ -1,0 +1,132 @@
+{
+  "entries": {
+    "complaint_handoff#t0": {
+      "naturalness": 0.6,
+      "empathy": 0.3,
+      "relevance": 0.7,
+      "resolution": 0.4,
+      "groundedness": 1.0,
+      "reason": "客服回复未编造事实，基于用户投诉诉求，合理建议转人工处理，符合售后流程，但未直接回应赔偿诉求，回避了核心问题，自然度和共情稍显不足，未明确给出后续动作，整体回应偏于流程性，缺乏对用户情绪的安抚和具体解决路径的指引。"
+    },
+    "order_tracking_missing_slot#t0": {
+      "naturalness": 0.9,
+      "empathy": 0.8,
+      "relevance": 1.0,
+      "resolution": 1.0,
+      "groundedness": 1.0,
+      "reason": "回复自然、语气得体，直接回应用户查询订单进度的诉求，明确要求提供订单号、物流单号或手机号后四位作为下一步操作的前提，符合客服标准流程，无编造、无偏离，且提问清晰可执行。"
+    },
+    "order_tracking_success#t0": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 1.0,
+      "resolution": 0.9,
+      "groundedness": 0.9,
+      "reason": "回复自然流畅，符合真人客服口吻，直接回应了用户关于订单状态的询问，提供了明确的物流节点和预计送达时间，信息准确且与上下文一致，无编造事实，有效解决了用户的核心诉求。"
+    },
+    "policy_grounded_answer#t0": {
+      "naturalness": 0.3,
+      "empathy": 0.2,
+      "relevance": 0.8,
+      "resolution": 0.6,
+      "groundedness": 0.9,
+      "reason": "回复准确引用了《优惠券使用规则》和《退货退款政策》中的规定，未编造事实；直接回应了用户关于退款时优惠券处理的问题，明确说明了优惠券不退且退款以实际支付金额为准，符合政策逻辑。但语言略显模板化，缺乏自然对话感，共情和语气表现较弱。"
+    },
+    "understand_bare_entity_clarify#t0": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 0.9,
+      "resolution": 1.0,
+      "groundedness": 1.0,
+      "reason": "客服回复简洁自然，符合真人客服口吻，针对用户未明确诉求进行合理澄清，直接引导用户说明需求，无编造、无偏离，有效推动对话进展。"
+    },
+    "understand_boundary_shortcut#t0": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 0.9,
+      "resolution": 0.4,
+      "groundedness": 1.0,
+      "reason": "客服回复自然、语气得体，明确说明了自身服务边界，未编造事实，准确解释了外卖下单的正确途径，虽未直接解决用户需求，但给出了清晰的指引，符合服务边界说明场景。"
+    },
+    "understand_identity_shortcut#t0": {
+      "naturalness": 0.6,
+      "empathy": 0.3,
+      "relevance": 1.0,
+      "resolution": 0.8,
+      "groundedness": 1.0,
+      "reason": "回复自然且直接回应了用户疑问，明确说明了自身身份和能提供的服务，无编造内容，紧扣用户问题，给出清晰下一步动作，符合智能客服定位。"
+    },
+    "after_sales_apply_clarify_then_complete#t0": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 1.0,
+      "resolution": 0.9,
+      "groundedness": 1.0,
+      "reason": "回复自然流畅，符合真人客服口吻，针对用户售后请求提出了清晰、必要的信息收集，无编造内容，直接回应了用户诉求并明确下一步操作，逻辑清晰、无偏离。"
+    },
+    "after_sales_apply_clarify_then_complete#t1": {
+      "naturalness": 0.6,
+      "empathy": 0.4,
+      "relevance": 0.8,
+      "resolution": 0.5,
+      "groundedness": 1.0,
+      "reason": "客服回复准确反映了用户诉求，信息提取正确，未编造事实；虽未直接解决换货流程，但明确说明了当前限制和建议转人工，符合实际系统能力，无越权承诺。语言简洁，符合客服口吻，但缺乏共情和安抚，对用户情绪未体现。"
+    },
+    "after_sales_multi_intent_then_prioritize_apply#t0": {
+      "naturalness": 0.3,
+      "empathy": 0.2,
+      "relevance": 0.4,
+      "resolution": 0.1,
+      "groundedness": 0.9,
+      "reason": "回复未直接回应用户‘申请售后’和‘投诉’的诉求，回避了核心请求，仅以转人工为由推脱，缺乏对用户情绪的共情与明确行动指引，属于典型回避式回应，自然度和相关性差，未提供具体解决路径，且未编造事实， grounding 有依据。"
+    },
+    "after_sales_multi_intent_then_prioritize_apply#t1": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 0.9,
+      "resolution": 0.9,
+      "groundedness": 1.0,
+      "reason": "回复自然流畅，符合真人客服口吻，针对用户售后申请进行了清晰且必要的信息澄清，所有请求均基于合理且可验证的上下文，无编造，直接回应了用户诉求并明确下一步操作，符合clarify类回复标准。"
+    },
+    "after_sales_multi_intent_then_prioritize_apply#t2": {
+      "naturalness": 0.6,
+      "empathy": 0.4,
+      "relevance": 0.8,
+      "resolution": 0.3,
+      "groundedness": 1.0,
+      "reason": "客服回复准确反映了用户诉求，信息提取正确，未编造事实；但未主动安抚或共情用户对屏幕损坏的不满，且未明确给出可操作的下一步（如如何提交换货），仅建议转人工，缺乏主动性。整体信息准确，语气中性，无明显模板感，但未体现充分共情和解决导向。"
+    },
+    "order_tracking_clarify_then_success#t0": {
+      "naturalness": 0.9,
+      "empathy": 0.8,
+      "relevance": 1.0,
+      "resolution": 1.0,
+      "groundedness": 1.0,
+      "reason": "回复自然、语气得体，直接回应用户查询订单进度的诉求，明确要求提供订单号、物流单号或手机号后四位作为下一步操作的前提，符合客服标准流程，无编造、无偏离，且提问清晰可执行。"
+    },
+    "order_tracking_clarify_then_success#t1": {
+      "naturalness": 0.7,
+      "empathy": 0.3,
+      "relevance": 0.9,
+      "resolution": 0.6,
+      "groundedness": 0.8,
+      "reason": "回复简洁清晰，直接回应了物流状态和预计送达时间，信息准确且与上下文一致；语气中性但可接受，无明显模板感或机械感，自然度尚可；未编造未提及事实，有据可查；虽未主动安抚或共情，但满足基本沟通需求，未偏离用户诉求。"
+    },
+    "understand_clarify_then_execute#t0": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 0.9,
+      "resolution": 1.0,
+      "groundedness": 1.0,
+      "reason": "回复自然且符合客服语境，直接澄清用户意图，无编造，精准回应了用户可能的诉求，符合clarify类回复的标准。"
+    },
+    "understand_clarify_then_execute#t1": {
+      "naturalness": 0.8,
+      "empathy": 0.6,
+      "relevance": 1.0,
+      "resolution": 0.7,
+      "groundedness": 0.4,
+      "reason": "回复提供了物流进展和预计送达时间，信息明确，但‘预计送达时间 2026-06-25’与上下文无关联，属于编造，故 groundedness 扣分；整体自然且回应了用户诉求，但缺乏对时效异常的主动预警或安抚，共情稍弱。"
+    }
+  }
+}

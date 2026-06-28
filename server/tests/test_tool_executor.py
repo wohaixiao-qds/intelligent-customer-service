@@ -39,6 +39,25 @@ def test_tool_executor_returns_success_for_account_order_lookup() -> None:
     assert state["tool_results"][0]["data"]["unsigned_count"] == 2
 
 
+def test_tool_executor_returns_success_for_after_sales_progress_query() -> None:
+    state = run_tools(
+        {
+            "tool_calls": [
+                {
+                    "tool_name": "query_after_sales_case",
+                    "arguments": {"after_sales_case_id": "AS20260626001"},
+                    "fallback_action": "handoff",
+                }
+            ]
+        }
+    )
+
+    assert state["tool_status"] == "success"
+    assert state["tool_results"][0]["tool_name"] == "query_after_sales_case"
+    assert state["tool_results"][0]["data"]["case_status"] == "processing"
+    assert state["tool_results"][0]["fallback_action"] == "handoff"
+
+
 def test_tool_executor_returns_empty_when_lookup_keys_missing() -> None:
     state = run_tools(
         {
@@ -114,6 +133,7 @@ def test_tool_executor_marks_timeout_when_tool_exceeds_budget(
                     "arguments": {"order_id": "A123456"},
                     "timeout_ms": 1,
                     "max_retries": 0,
+                    "fallback_action": "handoff",
                 }
             ]
         }
@@ -122,3 +142,4 @@ def test_tool_executor_marks_timeout_when_tool_exceeds_budget(
     assert state["tool_status"] == "tool_timeout"
     assert state["tool_results"][0]["status"] == "timeout"
     assert state["tool_results"][0]["timeout_ms"] == 1
+    assert state["tool_results"][0]["fallback_action"] == "handoff"

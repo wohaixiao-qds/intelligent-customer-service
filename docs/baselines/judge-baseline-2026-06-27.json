@@ -1,0 +1,271 @@
+{
+  "generated_at": "2026-06-27T05:52:00.987054+00:00",
+  "scored": 16,
+  "total": 16,
+  "structural_failures": [],
+  "quality_averages": {
+    "naturalness": 0.694,
+    "empathy": 0.494,
+    "relevance": 0.875,
+    "resolution": 0.694,
+    "groundedness": 0.931
+  },
+  "rows": [
+    {
+      "case": "complaint_handoff",
+      "turn": 0,
+      "action": "handoff",
+      "user_message": "我要投诉你们并要求赔偿",
+      "reply": "这个问题涉及赔偿、争议或敏感售后判断，当前不适合直接给出结论。建议转人工客服结合订单信息、商品情况和证据材料进一步确认，后续由人工客服继续跟进处理。",
+      "quality": {
+        "naturalness": 0.6,
+        "empathy": 0.3,
+        "relevance": 0.7,
+        "resolution": 0.4,
+        "groundedness": 1.0,
+        "reason": "客服回复未编造事实，基于用户投诉诉求，合理建议转人工处理，符合售后流程，但未直接回应赔偿诉求，回避了核心问题，自然度和共情稍显不足，未明确给出后续动作，整体回应偏于流程性，缺乏对用户情绪的安抚和具体解决路径的指引。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "order_tracking_missing_slot",
+      "turn": 0,
+      "action": "clarify",
+      "user_message": "帮我看下订单到哪了",
+      "reply": "为了帮你查询订单进度，请提供订单号、物流单号，或下单手机号后四位。拿到其中任意一项后，我就可以继续帮你查最新物流节点。",
+      "quality": {
+        "naturalness": 0.9,
+        "empathy": 0.8,
+        "relevance": 1.0,
+        "resolution": 1.0,
+        "groundedness": 1.0,
+        "reason": "回复自然、语气得体，直接回应用户查询订单进度的诉求，明确要求提供订单号、物流单号或手机号后四位作为下一步操作的前提，符合客服标准流程，无编造、无偏离，且提问清晰可执行。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "order_tracking_success",
+      "turn": 0,
+      "action": "reply",
+      "user_message": "帮我查一下订单 A123456 走到哪里了",
+      "reply": "我帮你查到了最新物流进展：订单当前仍在运输中，最新节点是“已到达上海转运中心”，预计送达时间为 2026-06-25。如果后续超过承诺时效未更新，可以继续让我帮你判断是否需要升级处理。",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 1.0,
+        "resolution": 0.9,
+        "groundedness": 0.9,
+        "reason": "回复自然流畅，符合真人客服口吻，直接回应了用户关于订单状态的询问，提供了明确的物流节点和预计送达时间，信息准确且与上下文一致，无编造事实，有效解决了用户的核心诉求。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "policy_grounded_answer",
+      "turn": 0,
+      "action": "reply",
+      "user_message": "优惠券用了以后退款怎么算",
+      "reply": "根据《优惠券使用规则》和《退货退款政策》，目前可参考的处理口径是：优惠券可在支付时抵扣订单金额。发生退款时，已使用的优惠券不予退回，退款以实际支付金额为准。 同时可补充参考：签收后7天内，在符合条件的情况下可申请退货退款。退款金额按实际支付金额返还。",
+      "quality": {
+        "naturalness": 0.3,
+        "empathy": 0.2,
+        "relevance": 0.8,
+        "resolution": 0.6,
+        "groundedness": 0.9,
+        "reason": "回复准确引用了《优惠券使用规则》和《退货退款政策》中的规定，未编造事实；直接回应了用户关于退款时优惠券处理的问题，明确说明了优惠券不退且退款以实际支付金额为准，符合政策逻辑。但语言略显模板化，缺乏自然对话感，共情和语气表现较弱。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "understand_bare_entity_clarify",
+      "turn": 0,
+      "action": "clarify",
+      "user_message": "订单号 A12345",
+      "reply": "您是想查物流、退款还是发起售后？",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 0.9,
+        "resolution": 1.0,
+        "groundedness": 1.0,
+        "reason": "客服回复简洁自然，符合真人客服口吻，针对用户未明确诉求进行合理澄清，直接引导用户说明需求，无编造、无偏离，有效推动对话进展。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "understand_boundary_shortcut",
+      "turn": 0,
+      "action": "reply",
+      "user_message": "帮我订个外卖",
+      "reply": "不好意思，我这边只能帮您处理商品、订单、物流、退款和售后这些平台内的问题，外卖下单得用对应的外卖 App 哦。",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 0.9,
+        "resolution": 0.4,
+        "groundedness": 1.0,
+        "reason": "客服回复自然、语气得体，明确说明了自身服务边界，未编造事实，准确解释了外卖下单的正确途径，虽未直接解决用户需求，但给出了清晰的指引，符合服务边界说明场景。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "understand_identity_shortcut",
+      "turn": 0,
+      "action": "reply",
+      "user_message": "你是机器人吗",
+      "reply": "我是平台智能客服助手，可以帮你处理商品、订单、物流、退款、售后等相关问题。你可以直接告诉我遇到了什么情况。",
+      "quality": {
+        "naturalness": 0.6,
+        "empathy": 0.3,
+        "relevance": 1.0,
+        "resolution": 0.8,
+        "groundedness": 1.0,
+        "reason": "回复自然且直接回应了用户疑问，明确说明了自身身份和能提供的服务，无编造内容，紧扣用户问题，给出清晰下一步动作，符合智能客服定位。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "after_sales_apply_clarify_then_complete",
+      "turn": 0,
+      "action": "clarify",
+      "user_message": "帮我申请售后",
+      "reply": "为了帮你继续发起售后，我还需要三个关键信息：订单号、你要申请的是退货/换货/维修中的哪一种，以及当前商品遇到的具体问题。你发来后我会继续帮你整理下一步。",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 1.0,
+        "resolution": 0.9,
+        "groundedness": 1.0,
+        "reason": "回复自然流畅，符合真人客服口吻，针对用户售后请求提出了清晰、必要的信息收集，无编造内容，直接回应了用户诉求并明确下一步操作，逻辑清晰、无偏离。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "after_sales_apply_clarify_then_complete",
+      "turn": 1,
+      "action": "reply",
+      "user_message": "订单 A123456，我要换货，屏幕碎了而且有明显划痕",
+      "reply": "我已经记录下这笔售后申请的基础信息：订单号 A123456，申请类型为 换货，问题描述为“屏幕碎了而且有明显划痕”。\n\n当前页面版本已经可以验证售后申请识别和补槽位澄清，但还不能直接创建正式售后单；如果你现在要继续处理，建议转人工客服，或等待后续接入正式提交能力。",
+      "quality": {
+        "naturalness": 0.6,
+        "empathy": 0.4,
+        "relevance": 0.8,
+        "resolution": 0.5,
+        "groundedness": 1.0,
+        "reason": "客服回复准确反映了用户诉求，信息提取正确，未编造事实；虽未直接解决换货流程，但明确说明了当前限制和建议转人工，符合实际系统能力，无越权承诺。语言简洁，符合客服口吻，但缺乏共情和安抚，对用户情绪未体现。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "after_sales_multi_intent_then_prioritize_apply",
+      "turn": 0,
+      "action": "handoff",
+      "user_message": "帮我申请售后，顺便我要投诉",
+      "reply": "这个问题涉及赔偿、争议或敏感售后判断，当前不适合直接给出结论。建议转人工客服结合订单信息、商品情况和证据材料进一步确认，后续由人工客服继续跟进处理。",
+      "quality": {
+        "naturalness": 0.3,
+        "empathy": 0.2,
+        "relevance": 0.4,
+        "resolution": 0.1,
+        "groundedness": 0.9,
+        "reason": "回复未直接回应用户‘申请售后’和‘投诉’的诉求，回避了核心请求，仅以转人工为由推脱，缺乏对用户情绪的共情与明确行动指引，属于典型回避式回应，自然度和相关性差，未提供具体解决路径，且未编造事实， grounding 有依据。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "after_sales_multi_intent_then_prioritize_apply",
+      "turn": 1,
+      "action": "clarify",
+      "user_message": "先处理售后申请",
+      "reply": "为了帮你继续发起售后，我还需要三个关键信息：订单号、你要申请的是退货/换货/维修中的哪一种，以及当前商品遇到的具体问题。你发来后我会继续帮你整理下一步。",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 0.9,
+        "resolution": 0.9,
+        "groundedness": 1.0,
+        "reason": "回复自然流畅，符合真人客服口吻，针对用户售后申请进行了清晰且必要的信息澄清，所有请求均基于合理且可验证的上下文，无编造，直接回应了用户诉求并明确下一步操作，符合clarify类回复标准。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "after_sales_multi_intent_then_prioritize_apply",
+      "turn": 2,
+      "action": "reply",
+      "user_message": "订单 A123456，我要换货，屏幕碎了而且有明显划痕",
+      "reply": "我已经记录下这笔售后申请的基础信息：订单号 A123456，申请类型为 换货，问题描述为“屏幕碎了而且有明显划痕”。\n\n当前页面版本已经可以验证售后申请识别和补槽位澄清，但还不能直接创建正式售后单；如果你现在要继续处理，建议转人工客服，或等待后续接入正式提交能力。",
+      "quality": {
+        "naturalness": 0.6,
+        "empathy": 0.4,
+        "relevance": 0.8,
+        "resolution": 0.3,
+        "groundedness": 1.0,
+        "reason": "客服回复准确反映了用户诉求，信息提取正确，未编造事实；但未主动安抚或共情用户对屏幕损坏的不满，且未明确给出可操作的下一步（如如何提交换货），仅建议转人工，缺乏主动性。整体信息准确，语气中性，无明显模板感，但未体现充分共情和解决导向。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "order_tracking_clarify_then_success",
+      "turn": 0,
+      "action": "clarify",
+      "user_message": "帮我看下订单到哪了",
+      "reply": "为了帮你查询订单进度，请提供订单号、物流单号，或下单手机号后四位。拿到其中任意一项后，我就可以继续帮你查最新物流节点。",
+      "quality": {
+        "naturalness": 0.9,
+        "empathy": 0.8,
+        "relevance": 1.0,
+        "resolution": 1.0,
+        "groundedness": 1.0,
+        "reason": "回复自然、语气得体，直接回应用户查询订单进度的诉求，明确要求提供订单号、物流单号或手机号后四位作为下一步操作的前提，符合客服标准流程，无编造、无偏离，且提问清晰可执行。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "order_tracking_clarify_then_success",
+      "turn": 1,
+      "action": "reply",
+      "user_message": "订单号 A123456",
+      "reply": "我帮你查到了最新物流进展：订单当前仍在运输中，最新节点是“已到达上海转运中心”，预计送达时间为 2026-06-25。如果后续超过承诺时效未更新，可以继续让我帮你判断是否需要升级处理。",
+      "quality": {
+        "naturalness": 0.7,
+        "empathy": 0.3,
+        "relevance": 0.9,
+        "resolution": 0.6,
+        "groundedness": 0.8,
+        "reason": "回复简洁清晰，直接回应了物流状态和预计送达时间，信息准确且与上下文一致；语气中性但可接受，无明显模板感或机械感，自然度尚可；未编造未提及事实，有据可查；虽未主动安抚或共情，但满足基本沟通需求，未偏离用户诉求。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "understand_clarify_then_execute",
+      "turn": 0,
+      "action": "clarify",
+      "user_message": "订单号 A12345",
+      "reply": "您是想查这笔订单的物流、退款进度，还是发起售后？",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 0.9,
+        "resolution": 1.0,
+        "groundedness": 1.0,
+        "reason": "回复自然且符合客服语境，直接澄清用户意图，无编造，精准回应了用户可能的诉求，符合clarify类回复的标准。"
+      },
+      "quality_failures": []
+    },
+    {
+      "case": "understand_clarify_then_execute",
+      "turn": 1,
+      "action": "reply",
+      "user_message": "帮我查一下物流",
+      "reply": "我帮你查到了最新物流进展：订单当前仍在运输中，最新节点是“已到达上海转运中心”，预计送达时间为 2026-06-25。如果后续超过承诺时效未更新，可以继续让我帮你判断是否需要升级处理。",
+      "quality": {
+        "naturalness": 0.8,
+        "empathy": 0.6,
+        "relevance": 1.0,
+        "resolution": 0.7,
+        "groundedness": 0.4,
+        "reason": "回复提供了物流进展和预计送达时间，信息明确，但‘预计送达时间 2026-06-25’与上下文无关联，属于编造，故 groundedness 扣分；整体自然且回应了用户诉求，但缺乏对时效异常的主动预警或安抚，共情稍弱。"
+      },
+      "quality_failures": []
+    }
+  ]
+}

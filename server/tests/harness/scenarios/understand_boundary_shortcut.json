@@ -1,0 +1,18 @@
+{
+  "name": "understand_boundary_shortcut",
+  "message": "帮我订个外卖",
+  "understand_payload": {
+    "dialog_act": "boundary",
+    "intent": "unknown",
+    "facts": {},
+    "ready_to_execute": false,
+    "one_question": "",
+    "continue_strength": "none",
+    "confidence": 0.85,
+    "reason": "超出平台客服能力范围"
+  },
+  "expectations": {
+    "action": "reply",
+    "answer_contains": ["超出"]
+  }
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import { apiGet, isUnauthorizedError } from "@/lib/api";
 import { demoScenarios } from "@/lib/demo-scenarios";
@@ -80,6 +80,42 @@ const retrievalModeLabel: Record<string, string> = {
   keyword: "关键词召回",
   vector: "向量召回",
   hybrid: "混合召回",
+};
+
+const domainLabel: Record<string, string> = {
+  product: "商品",
+  campaign: "活动",
+  payment: "支付",
+  order: "订单",
+  logistics: "物流",
+  invoice: "发票",
+  refund: "退款",
+  after_sales: "售后",
+  complaint: "投诉",
+  account: "账户",
+};
+
+const knowledgeTypeLabel: Record<string, string> = {
+  policy: "规则",
+  sop: "流程",
+  product_spec: "商品参数",
+  faq: "FAQ",
+  risk_rule: "风险规则",
+  tool_guide: "工具指引",
+  product: "商品",
+  campaign: "活动",
+};
+
+const journeyStageLabel: Record<string, string> = {
+  pre_purchase: "售前",
+  payment: "支付",
+  post_payment: "支付后",
+  fulfillment: "履约",
+  delivery: "配送",
+  refund: "退款",
+  after_sales: "售后",
+  complaint: "投诉",
+  account_service: "账户服务",
 };
 
 const nodeRegistry: Record<
@@ -174,13 +210,12 @@ const nodeRegistry: Record<
 export function TraceWorkspace() {
   const searchParams = useSearchParams();
   const initialSessionId = searchParams.get("sessionId") ?? "";
-  const [recentSessions] = useState<RecentSession[]>(() => readRecentSessions());
-  const initialResolvedSessionId = initialSessionId || recentSessions[0]?.sessionId || "";
-
-  const [sessionId, setSessionId] = useState(initialResolvedSessionId);
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
+  const [sessionId, setSessionId] = useState(initialSessionId);
   const [trace, setTrace] = useState<TraceDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const autoLoadedSessionRef = useRef<string | null>(null);
 
   const loadTrace = useCallback((nextSessionId: string) => {
     const trimmed = nextSessionId.trim();
@@ -206,10 +241,26 @@ export function TraceWorkspace() {
   }, []);
 
   useEffect(() => {
-    if (initialResolvedSessionId) {
-      loadTrace(initialResolvedSessionId);
+    const timeoutId = window.setTimeout(() => {
+      setRecentSessions(readRecentSessions());
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const preferredSessionId = initialSessionId || recentSessions[0]?.sessionId || "";
+
+    if (!preferredSessionId || autoLoadedSessionRef.current === preferredSessionId) {
+      return;
     }
-  }, [initialResolvedSessionId, loadTrace]);
+
+    autoLoadedSessionRef.current = preferredSessionId;
+    setSessionId(preferredSessionId);
+    loadTrace(preferredSessionId);
+  }, [initialSessionId, recentSessions, loadTrace]);
 
   const draftChangedByGuardrail =
     Boolean(trace?.response.draft_answer) &&
@@ -218,6 +269,11 @@ export function TraceWorkspace() {
   const toolCalls = trace?.tool_calls ?? [];
   const rerankSummary = trace?.retrieval.rerank_summary ?? {};
   const recallSummary = trace?.retrieval.recall_summary ?? {};
+  const retrievalFilters = readRecord(trace?.retrieval.filters);
+  const plannedDomains = readStringArray(retrievalFilters?.domain_candidates);
+  const plannedKnowledgeTypes = readStringArray(retrievalFilters?.knowledge_types);
+  const plannedJourneyStage = readString(retrievalFilters?.journey_stage);
+  const plannedMetadataFilters = readRecord(retrievalFilters?.metadata_filters) ?? {};
   const topScoreDelta = readNumber(rerankSummary.top_score_delta);
   const retrievalMode = readString(trace?.retrieval.filters?.mode);
   const keywordHitCount = readNumber(recallSummary.keyword_hit_count);
@@ -689,6 +745,51 @@ export function TraceWorkspace() {
                   value={trace.retrieval.has_conflict ? "候选接近" : "无"}
                 />
               </div>
+              <div className="mt-4 rounded-2xl border border-stone-50/10 bg-stone-950/70 p-4">
+                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-stone-400">
+                  检索规划
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <DecisionRow
+                    label="业务域候选"
+                    value={formatMappedList(plannedDomains, domainLabel)}
+                  />
+                  <DecisionRow
+                    label="知识类型"
+                    value={formatMappedList(plannedKnowledgeTypes, knowledgeTypeLabel)}
+                  />
+                  <DecisionRow
+                    label="旅程阶段"
+                    value={formatMappedValue(plannedJourneyStage, journeyStageLabel)}
+                  />
+                  <DecisionRow
+                    label="Metadata 条件"
+                    value={
+                      Object.keys(plannedMetadataFilters).length > 0
+                        ? `${Object.keys(plannedMetadataFilters).length} 条约束`
+                        : "--"
+                    }
+                  />
+                </div>
+                {plannedDomains.length > 0 || plannedKnowledgeTypes.length > 0 ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {plannedDomains.map((value) => (
+                      <PlannerTag key={`domain-${value}`} label={`域: ${formatMappedValue(value, domainLabel)}`} />
+                    ))}
+                    {plannedKnowledgeTypes.map((value) => (
+                      <PlannerTag
+                        key={`type-${value}`}
+                        label={`类型: ${formatMappedValue(value, knowledgeTypeLabel)}`}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                {Object.keys(plannedMetadataFilters).length > 0 ? (
+                  <div className="mt-4">
+                    <JsonCard title="Metadata Filters" value={plannedMetadataFilters} compact />
+                  </div>
+                ) : null}
+              </div>
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                 <JsonCard title="Filter Summary" value={trace.retrieval.filters ?? {}} />
                 <JsonCard title="Rerank Summary" value={trace.retrieval.rerank_summary ?? {}} />
@@ -956,6 +1057,22 @@ function formatRetrievalMode(value: string | null | undefined) {
   return value ? retrievalModeLabel[value] ?? value : "unknown";
 }
 
+function formatMappedValue(
+  value: string | null | undefined,
+  registry: Record<string, string>,
+) {
+  if (!value) {
+    return "--";
+  }
+
+  const label = registry[value];
+  return label ? `${label} / ${value}` : value;
+}
+
+function formatMappedList(values: string[], registry: Record<string, string>) {
+  return values.length > 0 ? values.map((value) => formatMappedValue(value, registry)).join(" · ") : "--";
+}
+
 function readToolNames(value: unknown) {
   if (!Array.isArray(value)) {
     return [];
@@ -1000,6 +1117,14 @@ function DecisionRow({ label, value }: { label: string; value: string }) {
       <span className="text-sm text-stone-400">{label}</span>
       <span className="text-sm font-medium leading-6 text-stone-100">{value}</span>
     </div>
+  );
+}
+
+function PlannerTag({ label }: { label: string }) {
+  return (
+    <span className="rounded-full border border-stone-50/10 bg-stone-900/80 px-3 py-1 text-xs text-stone-200">
+      {label}
+    </span>
   );
 }
 

@@ -1,0 +1,18 @@
+{
+  "name": "understand_identity_shortcut",
+  "message": "你是机器人吗",
+  "understand_payload": {
+    "dialog_act": "identity",
+    "intent": "unknown",
+    "facts": {},
+    "ready_to_execute": false,
+    "one_question": "",
+    "continue_strength": "none",
+    "confidence": 0.9,
+    "reason": "用户确认身份"
+  },
+  "expectations": {
+    "action": "reply",
+    "answer_contains": ["智能客服"]
+  }
+}

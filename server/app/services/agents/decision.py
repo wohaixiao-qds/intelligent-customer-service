@@ -61,6 +61,14 @@ def make_decision(state: AgentState) -> AgentState:
     if loop_count > int(RUNTIME_POLICY.get("max_agent_loop_count", 3)):
         return _build_fallback_decision("loop_exceeded", loop_count)
 
+    if scenario == "memory_recall":
+        return {
+            "next_action": "reply",
+            "response_mode": "direct_response",
+            "decision_reason": "当前问题属于会话内已确认信息回查，直接走连续性回复。",
+            "loop_count": loop_count,
+        }
+
     if scenario_policy.get("force_action") == "handoff":
         return {
             "next_action": "handoff",
@@ -123,6 +131,15 @@ def make_decision(state: AgentState) -> AgentState:
             "loop_count": loop_count,
         }
 
+    tool_fallback = _resolve_tool_fallback(tool_results, tool_status)
+    if tool_fallback is not None:
+        return {
+            "next_action": tool_fallback["next_action"],
+            "response_mode": tool_fallback["response_mode"],
+            "decision_reason": tool_fallback["reason"],
+            "loop_count": loop_count,
+        }
+
     if tool_results and tool_status == "empty" and "tool_empty" in runtime_fallbacks:
         return _build_fallback_decision("tool_empty", loop_count)
 
@@ -134,11 +151,20 @@ def make_decision(state: AgentState) -> AgentState:
             return {
                 "next_action": "clarify",
                 "response_mode": "direct_response",
-                "missing_slots": list(scenario_policy.get("clarify_missing_slots") or []),
+                "missing_slots": _resolve_missing_slots(resolved_facts, scenario_policy),
                 "clarify_reason_code": "missing_slots",
                 "decision_reason": str(
                     scenario_policy.get("clarify_reason") or "当前场景缺少必要信息。"
                 ),
+                "loop_count": loop_count,
+            }
+
+        if scenario == "after_sales_apply":
+            return {
+                "next_action": "reply",
+                "response_mode": "direct_response",
+                "decision_reason": "已收齐售后申请所需的最小信息，当前版本先明确提交能力边界。",
+                "clarify_reason_code": "after_sales_apply_intake_ready",
                 "loop_count": loop_count,
             }
 
@@ -180,6 +206,24 @@ def _slots_satisfied(resolved_facts: dict[str, object], policy: dict[str, object
     return True
 
 
+def _resolve_missing_slots(
+    resolved_facts: dict[str, object],
+    policy: dict[str, object],
+) -> list[str]:
+    any_slots = tuple(policy.get("required_any_slots") or ())
+    if any_slots and not any(bool(resolved_facts.get(key)) for key in any_slots):
+        fallback = list(policy.get("clarify_missing_slots") or [])
+        return fallback or list(any_slots)
+
+    all_slots = tuple(policy.get("required_all_slots") or ())
+    if all_slots:
+        missing_all = [slot for slot in all_slots if not bool(resolved_facts.get(slot))]
+        if missing_all:
+            return missing_all
+
+    return list(policy.get("clarify_missing_slots") or [])
+
+
 def _build_fallback_decision(reason_key: str, loop_count: int) -> AgentState:
     fallback = dict(RUNTIME_POLICY.get("fallback_actions", {}).get(reason_key) or {})
     return {
@@ -194,6 +238,56 @@ def _normalize_tool_status(tool_status: str) -> str:
     if tool_status == "failed":
         return "tool_failed"
     return tool_status
+
+
+def _resolve_tool_fallback(
+    tool_results: list[dict[str, object]],
+    tool_status: str,
+) -> dict[str, str] | None:
+    if tool_status not in {"tool_timeout", "tool_failed"}:
+        return None
+
+    fallback_actions = [
+        str(item.get("fallback_action") or "").strip()
+        for item in tool_results
+        if isinstance(item, dict)
+    ]
+    fallback_actions = [item for item in fallback_actions if item]
+    if not fallback_actions:
+        return None
+
+    fallback_action = fallback_actions[0]
+    if fallback_action == "clarify":
+        if tool_status == "tool_timeout":
+            reason = "售后工具调用超时，先向用户补充说明并收集更多信息。"
+        else:
+            reason = "售后工具调用失败，先向用户补充说明并收集更多信息。"
+        return {
+            "next_action": "clarify",
+            "response_mode": "direct_response",
+            "reason": reason,
+        }
+
+    if fallback_action == "reply":
+        if tool_status == "tool_timeout":
+            reason = "售后工具调用超时，当前先按能力边界直接回复。"
+        else:
+            reason = "售后工具调用失败，当前先按能力边界直接回复。"
+        return {
+            "next_action": "reply",
+            "response_mode": "direct_response",
+            "reason": reason,
+        }
+
+    if tool_status == "tool_timeout":
+        reason = "售后工具调用超时，转人工继续处理。"
+    else:
+        reason = "售后工具调用失败，转人工继续处理。"
+    return {
+        "next_action": "handoff",
+        "response_mode": "direct_response",
+        "reason": reason,
+    }
 
 
 def _build_answerability_guard(

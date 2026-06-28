@@ -102,11 +102,15 @@ export type KnowledgeItem = {
   category: string;
   status: string;
   priority: number;
+  extra_metadata: Record<string, unknown>;
   updated_at: string;
 };
 
 export type KnowledgeListResponse = {
   items: KnowledgeItem[];
+  total: number;
+  page: number;
+  page_size: number;
 };
 
 export type KnowledgeVersion = {
@@ -133,6 +137,7 @@ export type KnowledgeDetail = {
   effective_to: string | null;
   owner: string | null;
   current_version_id: string | null;
+  extra_metadata: Record<string, unknown>;
   versions: KnowledgeVersion[];
   updated_at: string;
 };

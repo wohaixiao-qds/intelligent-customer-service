@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
+import { ApiGuard } from "@/components/api-guard";
+import { MessageProvider } from "@/components/message";
+
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -28,7 +31,12 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${spaceGrotesk.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full" suppressHydrationWarning>
+        <MessageProvider>
+          <ApiGuard />
+          {children}
+        </MessageProvider>
+      </body>
     </html>
   );
 }

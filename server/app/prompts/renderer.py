@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextvars import ContextVar
+from typing import Any
 
 from app.prompts.registry import get_prompt_registry
 
@@ -32,3 +33,10 @@ def reset_prompt_trace() -> None:
 
 def get_prompt_trace() -> dict[str, str]:
     return dict(_PROMPT_TRACE.get() or {})
+
+
+def prompt_selector_from_state(state: dict[str, Any]) -> str | None:
+    request = state.get("request") if isinstance(state, dict) else None
+    if request is None or request.session_id is None:
+        return None
+    return str(request.session_id)

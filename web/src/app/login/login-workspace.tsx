@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { apiPost } from "@/lib/api";
 import { writeAuthSession } from "@/lib/auth";
 import type { AuthTokenResponse } from "@/lib/types";
 
 export function LoginWorkspace() {
+  const router = useRouter();
   const [tenantSlug, setTenantSlug] = useState("demo-enterprise");
   const [email, setEmail] = useState("admin@demo.local");
   const [password, setPassword] = useState("Admin@123456");
@@ -35,7 +37,8 @@ export function LoginWorkspace() {
           role: response.user.role,
           expiresAt: response.expires_at,
         });
-        setNotice("登录成功。当前浏览器已保存访问令牌，可以返回工作台继续使用。");
+        setNotice("登录成功，正在进入工作台…");
+        router.replace("/chat");
       } catch {
         setError("登录失败，请检查租户、邮箱和密码，或确认后端已完成企业初始化。");
       }

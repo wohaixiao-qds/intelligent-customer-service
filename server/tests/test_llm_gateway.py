@@ -3,6 +3,7 @@ from app.services.llm.gateway import (
     BackendProfile,
     MisconfiguredLLMProviderError,
     ModelGateway,
+    _build_json_response_format,
 )
 
 
@@ -108,6 +109,19 @@ def test_model_gateway_supports_multiple_backend_aliases() -> None:
     )
 
     assert response.provider == "qwen"
+
+
+def test_build_json_response_format_uses_json_schema_for_lmstudio() -> None:
+    response_format = _build_json_response_format(backend_name="lmstudio", task="router")
+
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["name"] == "router_response"
+
+
+def test_build_json_response_format_uses_json_object_for_default_openai_compatible() -> None:
+    response_format = _build_json_response_format(backend_name="qwen", task="router")
+
+    assert response_format == {"type": "json_object"}
 
 
 def gateway_provider_mock():

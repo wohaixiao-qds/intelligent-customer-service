@@ -1,0 +1,1 @@
+我已经记下这个{entity_label}了：{entity_value}。请问你接下来是想处理{candidate_options}中的哪一项？你也可以直接告诉我你的具体诉求。
